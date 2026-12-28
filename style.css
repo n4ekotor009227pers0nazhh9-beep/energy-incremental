@@ -6,7 +6,7 @@ body {
 
 #main-layout {
     display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     min-height: 100vh;
 }
 
@@ -27,14 +27,14 @@ body {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: 56px;
-    padding: 8px;
+    height: 36px;
+    padding: 1px 3px 1px 9px;
     background: #1c1b22;
     border: 0;
     border-right: 1px solid var(--accent);
     border-bottom: 1px solid var(--accent);
     color: #fff;
-    font: 700 1rem/1.3 'Roboto', 'Segoe UI', sans-serif;
+    font: 700 .875rem/1.15 'Roboto', 'Segoe UI', sans-serif;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -65,13 +65,13 @@ body {
 }
 
 .dropdown-header { position: relative; }
-#dropdown-arrow { position: absolute; left: 17px; }
+#dropdown-arrow { position: absolute; left: 12px; }
 .dropdown-list.collapsed { display: none; }
 
 #tabs-sidebar .dropdown-item {
-    padding-left: 18px;
+    padding-left: 13px;
     text-align: left;
-    font-size: .87rem;
+    font-size: .8rem;
     font-weight: 500;
 }
 
@@ -242,10 +242,8 @@ body {
 }
 
 @media (max-width: 800px) {
-    #main-layout { grid-template-columns: 116px minmax(0, 1fr); }
     #tabs-sidebar button { font-size: .86rem; }
     #tabs-sidebar .dropdown-item { font-size: .8rem; }
-    #dropdown-arrow { left: 14px; }
     #main-content { padding: 20px 8px 0; }
     .debug-buttons-row, .debug-buttons-row-2 { flex-wrap: wrap; }
 }

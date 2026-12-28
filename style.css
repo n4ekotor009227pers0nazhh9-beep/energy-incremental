@@ -15,7 +15,7 @@ body {
 #main-layout {
     display: flex;
     gap: 30px;
-    max-width: 800px;
+    max-width: 960px;
     width: 100%;
     padding: 0 20px;
     min-height: 100vh;
@@ -175,7 +175,7 @@ body {
     margin-bottom: 0;
     padding-bottom: 6px;
 }
-#energy-amount {
+.energy-amount {
     color: #f0a040;
     font-weight: 700;
 }
@@ -217,9 +217,10 @@ body {
 .upgrades-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px 30px;
+    gap: 28px 24px;
+    margin-top: 16px;
     width: 100%;
-    max-width: 600px;
+    max-width: 760px;
 }
 .upgrade-item {
     display: flex;
@@ -234,9 +235,9 @@ body {
     border: 3px solid #b85a1a;
     border-radius: 3px;
     width: 100%;
-    max-width: 220px;
-    height: 50px;
-    padding: 0 6px;
+    position: relative;
+    min-height: 72px;
+    padding: 12px;
     font-size: 0.9rem;
     font-weight: 500;
     font-family: 'Roboto', 'Segoe UI', sans-serif;
@@ -294,22 +295,66 @@ body {
     font-weight: 700;
 }
 
-.upgrade-info {
-    color: #8a8a8a;
-    font-size: 0.7rem;
-    margin-top: 4px;
+.energy-rate {
+    color: #ffad68;
+    font-size: 1rem;
+    margin-top: 6px;
     text-align: center;
 }
+
+.upgrades-grid .buy-button:not(.maxed)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: linear-gradient(to right, #ff943e var(--progress, 0%), #383838 0);
+}
+
+.upgrades-grid .buy-button:disabled {
+    color: #bcbcbc;
+}
+
+.upgrade-info, .upgrade-hint, .buy-button.maxed::after {
+    color: #ccc;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 7px;
+    text-align: center;
+}
+
+.upgrade-info span:first-child, #prestige-reward {
+    color: #ffad68;
+    font-weight: 500;
+}
+
 .upgrade-info .multiplier-hint {
-    color: #6a6a6a !important;
-    font-size: 0.7rem;
-    margin-left: 2px;
+    color: #aaa;
 }
-.upgrade-hint {
-    color: #6a6a6a;
-    font-size: 0.7rem;
-    margin-top: 4px;
-    text-align: center;
+
+.buy-button.maxed {
+    flex-direction: column;
+}
+
+.buy-button.maxed::after {
+    content: "Максимум";
+    margin: 0;
+    color: #ffad68;
+}
+
+#main-content {
+    min-width: 0;
+}
+
+@media (max-width: 800px) {
+    #main-layout { flex-direction: column; gap: 20px; padding: 0 12px; min-width: 0; }
+    #tabs-sidebar { flex-direction: row; align-items: flex-start; }
+    #tabs-sidebar > * { flex: 1; min-width: 0; }
+    .debug-buttons-row, .debug-buttons-row-2 { flex-wrap: wrap; }
+}
+
+@media (max-width: 580px) {
+    .upgrades-grid { grid-template-columns: 1fr; gap: 18px; }
+    .upgrades-grid .buy-button { min-height: 58px; }
 }
 
 /* === ИЗМЕРЕНИЯ === */

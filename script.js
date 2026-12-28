@@ -23,17 +23,16 @@ const game = {
 };
 
 // === DOM ===
-const energyDisplay = document.getElementById('energy-amount');
+const energyAmounts = document.querySelectorAll('.energy-amount');
+const energyRates = document.querySelectorAll('.energy-rate');
+const prestigeReward = document.getElementById('prestige-reward');
 const prodBtn = document.getElementById('prod-upgrade-btn');
 const prodPriceSpan = document.getElementById('prod-price');
 const prodNextPriceSpan = document.getElementById('prod-next-price');
 const intervalBtn = document.getElementById('interval-upgrade-btn');
-const intervalCountSpan = document.getElementById('interval-count');
 const intervalPriceSpan = document.getElementById('interval-price');
 const intervalNextPriceSpan = document.getElementById('interval-next-price');
 const passiveBtn = document.getElementById('passive-upgrade-btn');
-const passiveCountSpan = document.getElementById('passive-count');
-const passiveMaxDisplaySpan = document.getElementById('passive-max-display');
 const passivePriceSpan = document.getElementById('passive-price');
 const passiveNextPriceSpan = document.getElementById('passive-next-price');
 const prestigeItem = document.getElementById('prestige-item');
@@ -147,16 +146,25 @@ function switchTab(tabId) {
     updateUI();
 }
 
+function showProgress(button, price, maxed = false) {
+    const percent = Math.min(100, game.energy / price * 100);
+    button.style.setProperty('--progress', percent + '%');
+    button.classList.toggle('maxed', maxed);
+    button.nextElementSibling.hidden = maxed;
+}
+
 function updateUI() {
     const active = getActiveTab();
     
     // === ОБНОВЛЯЕМ ЭНЕРГИЮ ВО ВСЕХ МЕСТАХ ===
-    const allEnergyDisplays = document.querySelectorAll('#energy-amount');
-    allEnergyDisplays.forEach(el => {
+    const rate = getProductionPerTick() * 1000 / game.interval;
+    energyRates.forEach(el => {
+        el.textContent = '+' + formatNumber(rate) + ' Э/с';
+    });
+    energyAmounts.forEach(el => {
         el.textContent = formatNumber(game.energy);
     });
 
-    passiveMaxDisplaySpan.textContent = game.passiveMaxCount;
 
     // === УПРАВЛЕНИЕ КЛАССОМ ДЛЯ ОТСТУПА ПРИ ПРЕСТИЖАХ ===
     const upgradesContainer = document.getElementById('energy-upgrades');
@@ -211,7 +219,6 @@ function updateUI() {
         prodNextPriceSpan.textContent = formatNumber(game.prodPrice * game.prodPriceMultiplier);
         prodBtn.disabled = (game.energy < game.prodPrice);
 
-        intervalCountSpan.textContent = game.intervalUpgradeCount;
         intervalPriceSpan.textContent = formatNumber(game.intervalPrice);
         intervalNextPriceSpan.textContent = formatNumber(game.intervalPrice * game.intervalPriceMultiplier);
         if (game.intervalUpgradeCount >= 10) {
@@ -225,10 +232,9 @@ function updateUI() {
             intervalBtn.textContent = `Уменьшить интервал на 5% (${game.intervalUpgradeCount}/10) [${formatInterval(currentInterval)} → ${nextDisplay}]`;
         }
 
-        passiveCountSpan.textContent = game.passiveCount;
         passivePriceSpan.textContent = formatNumber(game.passivePrice);
         const nextPassivePrice = Math.pow(game.passivePrice, game.passivePriceExponent);
-        passiveNextPriceSpan.textContent = formatNumber(nextPassivePrice);
+        passiveNextPriceSpan.textContent = formatNumber(Math.round(nextPassivePrice));
 
         const reachedLimit = (game.passiveCount >= game.passiveMaxCount);
         if (reachedLimit) {
@@ -239,9 +245,15 @@ function updateUI() {
             passiveBtn.textContent = `Пассивная генерация +5% от роста Энергии (${game.passiveCount}/${game.passiveMaxCount})`;
         }
 
+        showProgress(prodBtn, game.prodPrice);
+        showProgress(intervalBtn, game.intervalPrice, game.intervalUpgradeCount >= 10);
+        showProgress(passiveBtn, game.passivePrice, reachedLimit);
+
         const showPrestige = reachedLimit || (game.prestigeCount >= 1);
         if (showPrestige) {
             prestigeItem.style.display = 'flex';
+            showProgress(prestigeBtn, game.prestigePrice);
+            prestigeReward.textContent = `+1 престиж · рост ×1,03 · лимит пассивки ${game.passiveMaxCount} → ${game.passiveMaxCount + 1}`;
             prestigePriceSpan.textContent = formatNumber(game.prestigePrice);
             prestigeNextPriceSpan.textContent = formatNumber(game.prestigePrice * game.prestigePriceMultiplier);
             const canPrestige = reachedLimit && (game.energy >= game.prestigePrice);

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Энергетический Инкрементал</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -35,7 +35,8 @@
                 <!-- ВКЛАДКА "ЭНЕРГИЯ" -->
                 <div id="tab-energy" class="tab-panel active">
                     <div id="energy-display">
-                        У вас <span id="energy-amount">0.0</span> Энергии
+                        У вас <span class="energy-amount">0.0</span> Энергии
+                        <div class="energy-rate"></div>
                     </div>
                     
                     <hr id="separator">
@@ -57,17 +58,17 @@
                                 <div class="upgrades-grid">
                                     <div class="upgrade-item">
                                         <button class="buy-button" id="prod-upgrade-btn">
-                                            *10 Энергии / сек.
+                                            ×10 к производству Энергии
                                         </button>
                                         <div class="upgrade-info">
-                                            Цена: <span id="prod-price">1</span> Э | Следующая: <span id="prod-next-price">15</span> Э <span class="multiplier-hint">(*15)</span>
+                                            Цена: <span id="prod-price">1</span> Э<br>Следующая: <span id="prod-next-price">15</span> Э <span class="multiplier-hint">(*15)</span>
                                         </div>
                                     </div>
 
                                     <div class="upgrade-item">
                                         <button class="buy-button" id="interval-upgrade-btn">Уменьшить интервал на 5% (<span id="interval-count">0</span>/10)</button>
                                         <div class="upgrade-info">
-                                            Цена: <span id="interval-price">5</span> Э | Следующая: <span id="interval-next-price">20</span> Э <span class="multiplier-hint">(*20)</span>
+                                            Цена: <span id="interval-price">5</span> Э<br>Следующая: <span id="interval-next-price">20</span> Э <span class="multiplier-hint">(*20)</span>
                                         </div>
                                     </div>
 
@@ -76,7 +77,7 @@
                                             Пассивная генерация +5% от роста Энергии (<span id="passive-count">0</span>/<span id="passive-max-display">5</span>)
                                         </button>
                                         <div class="upgrade-info">
-                                            Цена: <span id="passive-price">1 000 000</span> Э | Следующая: <span id="passive-next-price">1 000 000</span> Э <span class="multiplier-hint">(^1.1)</span>
+                                            Цена: <span id="passive-price">1 000 000</span> Э<br>Следующая: <span id="passive-next-price">1 000 000</span> Э <span class="multiplier-hint">(^1.1)</span>
                                         </div>
                                     </div>
 
@@ -85,9 +86,9 @@
                                             Создать престиж
                                         </button>
                                         <div class="upgrade-info">
-                                            Цена: <span id="prestige-price">5e9</span> Э | Следующая: <span id="prestige-next-price">5e10</span> Э <span class="multiplier-hint">(*10)</span>
+                                            Цена: <span id="prestige-price">5e9</span> Э<br>Следующая: <span id="prestige-next-price">5e10</span> Э <span class="multiplier-hint">(*10)</span>
                                         </div>
-                                        <div class="upgrade-hint">Сбросить весь прогресс, но получить небольшой бонус</div>
+                                        <div class="upgrade-hint">Энергия и улучшения сбросятся.<br><strong id="prestige-reward"></strong></div>
                                     </div>
                                 </div>
 
@@ -96,7 +97,8 @@
                             <!-- ПАНЕЛЬ "ИЗМЕРЕНИЯ" -->
                             <div id="subtab-dimensions" class="subtab-panel">
                                 <div id="energy-display">
-                                    У вас <span id="energy-amount">0.0</span> Энергии
+                                    У вас <span class="energy-amount">0.0</span> Энергии
+                                    <div class="energy-rate"></div>
                                 </div>
                                 <hr id="separator">
                                 <div style="width: 100%;">
@@ -153,7 +155,8 @@
                 <!-- ВКЛАДКА "АВТОМАТИКА" -->
                 <div id="tab-automation" class="tab-panel">
                     <div id="energy-display">
-                        У вас <span id="energy-amount">0.0</span> Энергии
+                        У вас <span class="energy-amount">0.0</span> Энергии
+                        <div class="energy-rate"></div>
                     </div>
                     <hr id="separator">
                     <p id="automation-message">
@@ -187,6 +190,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
 </body>
 </html>

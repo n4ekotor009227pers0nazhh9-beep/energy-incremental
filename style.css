@@ -37,7 +37,7 @@ body {
     background: #1c1b22;
     border: 2px solid var(--outline);
     color: #fff;
-    -webkit-text-stroke: 1.4px #000;
+    -webkit-text-stroke: 2.24px #000;
     paint-order: stroke fill;
     font: 700 .875rem/1.15 'Roboto', 'Segoe UI', sans-serif;
     cursor: pointer;
@@ -67,7 +67,9 @@ body {
 }
 
 @media (hover: hover) {
-    #tabs-sidebar button:hover { background: var(--accent); }
+    #tabs-sidebar button:not(.active):hover {
+        background: color-mix(in srgb, var(--accent) 50%, transparent);
+    }
 }
 
 #tabs-sidebar button:focus-visible {
@@ -91,7 +93,7 @@ body {
 #dropdown-arrow::after {
     content: "";
     position: absolute;
-    inset: 1px 2px 2px;
+    inset: 1.6px 3.2px 3.2px;
     background: currentColor;
     clip-path: inherit;
 }
@@ -117,7 +119,7 @@ body {
     transform: translateY(-50%);
     width: calc(11px / 1.5);
     height: calc(11px / 1.5);
-    box-shadow: 0 0 0 1px #000;
+    box-shadow: 0 0 0 1.6px #000;
     border-radius: 50%;
     background: currentColor;
 }
@@ -268,12 +270,12 @@ body {
     inset: auto 0 0;
     --bar-height: 5.2px;
     height: var(--bar-height);
-    box-shadow: inset 0 0 0.6px calc(var(--bar-height) * .06) var(--energy-outline);
+    box-shadow: inset 0 0 0.6px calc(var(--bar-height) * .135) var(--energy-outline);
     background: linear-gradient(to right, var(--energy) var(--progress, 0%), #383838 0);
 }
 
 .upgrade-info, .upgrade-hint, .buy-button.maxed::after {
-    color: #ddd;
+    color: #b6b6b6;
     font-size: 0.84rem;
     font-weight: 400;
     line-height: 1.4;
@@ -281,8 +283,6 @@ body {
 }
 
 .upgrade-hint { margin-top: 7px; }
-.upgrade-info .multiplier-hint { color: #bbb; }
-.upgrade-info span:first-child, #prestige-reward { color: #fff; }
 .buy-button.maxed .upgrade-info { display: none; }
 .buy-button.maxed::after { content: "Максимум"; }
 

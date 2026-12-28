@@ -215,7 +215,7 @@ body {
     gap: 28px 24px;
     margin-top: 16px;
     width: 100%;
-    max-width: 720px;
+    max-width: 728px;
 }
 .upgrade-item {
     display: flex;
@@ -232,7 +232,8 @@ body {
     justify-content: center;
     gap: 5px;
     width: 100%;
-    min-height: 96px;
+    min-height: 100px;
+    overflow: hidden;
     padding: 10px 6px 13px;
     background: #1a1a1a;
     color: #fff;
@@ -269,10 +270,11 @@ body {
     position: absolute;
     inset: auto 0 0;
     --bar-height: 5.2px;
-    height: var(--bar-height);
-    --rim: 0 0 0.6px calc(var(--bar-height) * .135) var(--bar-outline, var(--energy-outline));
-    box-shadow: inset var(--rim), var(--rim);
-    background: linear-gradient(to right, var(--energy) var(--progress, 0%), #383838 0);
+    /* Обе половины контура помещаются внутри рамки кнопки. */
+    --rim-width: calc(var(--bar-height) * .135);
+    height: calc(var(--bar-height) + 2 * var(--rim-width));
+    box-shadow: inset 0 0 0.6px calc(2 * var(--rim-width)) var(--bar-outline, var(--energy-outline));
+    background: linear-gradient(to right, var(--energy) var(--progress, 0%), #101010 0);
 }
 
 .upgrades-grid .buy-button.empty-bar {

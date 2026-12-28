@@ -140,9 +140,8 @@ body {
 
 #separator {
     position: relative;
-    left: -84px;
     flex-shrink: 0;
-    width: 100vw;
+    width: calc(100vw - 168px);
     max-width: none;
     border: none;
     border-top: 1.8px solid #4a4a5a;
@@ -151,7 +150,7 @@ body {
 }
 
 @media (max-width: 520px) {
-    #separator { left: -56px; }
+    #separator { width: calc(100vw - 112px); }
 }
 
 #tab-content {
@@ -538,4 +537,29 @@ body {
 .red-accent {
     color: #cc3333;
     font-weight: 700;
+}
+
+@property --development-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.development-label {
+    color: #43e65c;
+    -webkit-text-stroke: 1.5px #806000;
+    paint-order: stroke fill;
+    background: conic-gradient(from var(--development-angle), #59ff68, #116624, #4cfb69, #08551b, #59ff68);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: development-rotate 5s linear infinite;
+}
+
+@keyframes development-rotate {
+    to { --development-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .development-label { animation: none; }
 }

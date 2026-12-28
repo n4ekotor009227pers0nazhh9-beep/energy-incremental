@@ -170,12 +170,7 @@ function updateUI() {
 
 
     // === УПРАВЛЕНИЕ КЛАССОМ ДЛЯ ОТСТУПА ПРИ ПРЕСТИЖАХ ===
-    const upgradesContainer = document.getElementById('energy-upgrades');
-    if (game.prestigeCount >= 1) {
-        upgradesContainer.classList.add('has-prestige');
-    } else {
-        upgradesContainer.classList.remove('has-prestige');
-    }
+    energyDisplayBlock.classList.toggle('has-prestige', game.prestigeCount >= 1);
 
     const showDropdown = (game.prestigeCount >= 5);
     if (showDropdown) {

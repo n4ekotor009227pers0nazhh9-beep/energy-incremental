@@ -188,14 +188,40 @@ body {
 
 .upgrade-title {
     color: #ffffff;
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1rem;
+    font-weight: 500;
     margin: 0 0 4px 0;
     text-align: center;
 }
 
-#energy-upgrades.has-prestige .upgrade-title {
-    margin-top: 20px;
+#tab-energy > #energy-display {
+    width: 100%;
+}
+
+.stats-row {
+    display: grid;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+.prestige-summary {
+    display: none;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.25;
+}
+
+.has-prestige .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.has-prestige .prestige-summary {
+    display: block;
+}
+
+@media (max-width: 820px) {
+    .has-prestige .stats-row { grid-template-columns: minmax(0, 1fr); }
 }
 
 .subtab-content {
@@ -390,7 +416,6 @@ body {
 #prestige-display {
     color: var(--stats-text);
     font-size: 0.9rem;
-    margin-top: 8px;
     text-align: center;
 }
 #prestige-display .prestige-number {

@@ -19,6 +19,8 @@ body {
 
 #tabs-sidebar {
     position: sticky;
+    z-index: 2;
+    background: var(--game-bg);
     top: 0;
     align-self: start;
     max-height: 100vh;
@@ -550,7 +552,7 @@ body {
     display: inline-block;
     white-space: nowrap;
     color: #43e65c;
-    -webkit-text-stroke: 1.5px #806000;
+    -webkit-text-stroke: 2.5px #064414;
     paint-order: stroke fill;
 }
 

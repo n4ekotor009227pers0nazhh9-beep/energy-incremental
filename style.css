@@ -139,11 +139,19 @@ body {
 }
 
 #separator {
-    width: 100%;
+    position: relative;
+    left: -84px;
+    flex-shrink: 0;
+    width: 100vw;
+    max-width: none;
     border: none;
-    border-top: 1.5px solid #4a4a5a;
+    border-top: 1.8px solid #4a4a5a;
     margin: 15px 0 20px 0;
     opacity: 0.8;
+}
+
+@media (max-width: 520px) {
+    #separator { left: -56px; }
 }
 
 #tab-content {

@@ -6,7 +6,7 @@ body {
 
 #main-layout {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 168px minmax(0, 1fr);
     min-height: 100vh;
 }
 
@@ -20,7 +20,8 @@ body {
     -webkit-user-select: none;
     user-select: none;
     --accent: #e85c00;
-    --indicator: #ff993d;
+    --outline: #a44100;
+    --indicator: #602600;
 }
 
 #tabs-sidebar button {
@@ -30,9 +31,7 @@ body {
     height: 36px;
     padding: 1px 3px 1px 9px;
     background: #1c1b22;
-    border: 0;
-    border-right: 1px solid var(--accent);
-    border-bottom: 1px solid var(--accent);
+    border: 2px solid var(--outline);
     color: #fff;
     font: 700 .875rem/1.15 'Roboto', 'Segoe UI', sans-serif;
     cursor: pointer;
@@ -43,8 +42,15 @@ body {
 
 #tabs-sidebar [data-tab="automation"] {
     --accent: #ed2626;
-    --indicator: #ff7373;
+    --outline: #ac1919;
+    --indicator: #660d0d;
     border-bottom-right-radius: 6px;
+}
+
+/* Соседние кнопки делят одну границу. */
+#tabs-sidebar .dropdown-item,
+#tabs-sidebar [data-tab="automation"] {
+    margin-top: -2px;
 }
 
 #tabs-sidebar .active {
@@ -239,6 +245,10 @@ body {
 
 #main-content {
     min-width: 0;
+}
+
+@media (max-width: 520px) {
+    #main-layout { grid-template-columns: 112px minmax(0, 1fr); }
 }
 
 @media (max-width: 800px) {

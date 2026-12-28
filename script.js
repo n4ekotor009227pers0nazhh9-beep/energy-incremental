@@ -148,7 +148,10 @@ function switchTab(tabId) {
 
 function showProgress(button, price, maxed = false) {
     const percent = Math.min(100, game.energy / price * 100);
-    button.style.setProperty('--progress', percent + '%');
+    // Считаем шкалу визуально пустой до первого пикселя заполнения.
+    const empty = button.clientWidth * percent < 100;
+    button.classList.toggle('empty-bar', empty);
+    button.style.setProperty('--progress', empty ? '0%' : percent + '%');
     button.classList.toggle('maxed', maxed);
 
 }

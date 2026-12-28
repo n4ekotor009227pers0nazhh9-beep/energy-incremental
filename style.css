@@ -546,9 +546,19 @@ body {
 }
 
 .development-label {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
     color: #43e65c;
     -webkit-text-stroke: 1.5px #806000;
     paint-order: stroke fill;
+}
+
+.development-label::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    -webkit-text-stroke: 0;
     background: conic-gradient(from var(--development-angle), #59ff68, #116624, #4cfb69, #08551b, #59ff68);
     -webkit-background-clip: text;
     background-clip: text;
@@ -561,5 +571,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .development-label { animation: none; }
+    .development-label::after { animation: none; }
 }

@@ -6,7 +6,7 @@
 }
 
 body {
-    background: var(--game-bg);
+    background: linear-gradient(to bottom, #1c1c23, var(--game-bg)) fixed;
     margin: 0;
     font-family: 'Roboto', 'Segoe UI', sans-serif;
 }
@@ -165,7 +165,7 @@ body {
 
 #energy-display {
     color: #e0e8f0;
-    font-size: 1.5rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-align: center;
@@ -263,7 +263,7 @@ body {
     min-height: 100px;
     overflow: hidden;
     padding: 10px 6px 13px;
-    background: var(--game-bg);
+    background: transparent;
     color: #fff;
     border: 3px solid var(--energy);
     border-radius: 3px;

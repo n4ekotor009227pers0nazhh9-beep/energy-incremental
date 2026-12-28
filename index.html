@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Энергетический Инкрементал</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -58,36 +58,38 @@
                                 <div class="upgrades-grid">
                                     <div class="upgrade-item">
                                         <button class="buy-button" id="prod-upgrade-btn">
-                                            ×10 к производству Энергии
+                                            <span class="upgrade-label">×10 к производству Энергии</span>
+                                            <span class="upgrade-info">
+                                                Цена: <span id="prod-price">1</span> Э<br>Следующая: <span id="prod-next-price">15</span> Э <span class="multiplier-hint">(×15)</span>
+                                            </span>
                                         </button>
-                                        <div class="upgrade-info">
-                                            Цена: <span id="prod-price">1</span> Э<br>Следующая: <span id="prod-next-price">15</span> Э <span class="multiplier-hint">(*15)</span>
-                                        </div>
                                     </div>
 
                                     <div class="upgrade-item">
-                                        <button class="buy-button" id="interval-upgrade-btn">Уменьшить интервал на 5% (<span id="interval-count">0</span>/10)</button>
-                                        <div class="upgrade-info">
-                                            Цена: <span id="interval-price">5</span> Э<br>Следующая: <span id="interval-next-price">20</span> Э <span class="multiplier-hint">(*20)</span>
-                                        </div>
+                                        <button class="buy-button" id="interval-upgrade-btn">
+                                            <span class="upgrade-label">Интервал (0/10)</span>
+                                            <span class="upgrade-info">
+                                                Цена: <span id="interval-price">5</span> Э<br>Следующая: <span id="interval-next-price">20</span> Э <span class="multiplier-hint">(×20)</span>
+                                            </span>
+                                        </button>
                                     </div>
 
                                     <div class="upgrade-item">
                                         <button class="buy-button" id="passive-upgrade-btn">
-                                            Пассивная генерация +5% от роста Энергии (<span id="passive-count">0</span>/<span id="passive-max-display">5</span>)
+                                            <span class="upgrade-label">Пассивная генерация +5% (0/5)</span>
+                                            <span class="upgrade-info">
+                                                Цена: <span id="passive-price">1 000 000</span> Э<br>Следующая: <span id="passive-next-price">1 000 000</span> Э <span class="multiplier-hint">(^1.1)</span>
+                                            </span>
                                         </button>
-                                        <div class="upgrade-info">
-                                            Цена: <span id="passive-price">1 000 000</span> Э<br>Следующая: <span id="passive-next-price">1 000 000</span> Э <span class="multiplier-hint">(^1.1)</span>
-                                        </div>
                                     </div>
 
                                     <div class="upgrade-item" id="prestige-item" style="display: none;">
                                         <button class="buy-button prestige-btn" id="prestige-upgrade-btn">
-                                            Создать престиж
+                                            <span class="upgrade-label">Создать престиж</span>
+                                            <span class="upgrade-info">
+                                                Цена: <span id="prestige-price">5e9</span> Э<br>Следующая: <span id="prestige-next-price">5e10</span> Э <span class="multiplier-hint">(×10)</span>
+                                            </span>
                                         </button>
-                                        <div class="upgrade-info">
-                                            Цена: <span id="prestige-price">5e9</span> Э<br>Следующая: <span id="prestige-next-price">5e10</span> Э <span class="multiplier-hint">(*10)</span>
-                                        </div>
                                         <div class="upgrade-hint">Энергия и улучшения сбросятся.<br><strong id="prestige-reward"></strong></div>
                                     </div>
                                 </div>
@@ -190,6 +192,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=3"></script>
 </body>
 </html>

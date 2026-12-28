@@ -150,7 +150,7 @@ function showProgress(button, price, maxed = false) {
     const percent = Math.min(100, game.energy / price * 100);
     button.style.setProperty('--progress', percent + '%');
     button.classList.toggle('maxed', maxed);
-    button.nextElementSibling.hidden = maxed;
+
 }
 
 function updateUI() {
@@ -223,13 +223,13 @@ function updateUI() {
         intervalNextPriceSpan.textContent = formatNumber(game.intervalPrice * game.intervalPriceMultiplier);
         if (game.intervalUpgradeCount >= 10) {
             intervalBtn.disabled = true;
-            intervalBtn.textContent = `Уменьшить интервал на 5% (${game.intervalUpgradeCount}/10)`;
+            intervalBtn.querySelector('.upgrade-label').textContent = `Интервал (${game.intervalUpgradeCount}/10)`;
         } else {
             intervalBtn.disabled = (game.energy < game.intervalPrice);
             const currentInterval = game.interval;
             const nextInterval = Math.round(BASE_INTERVAL - (game.intervalUpgradeCount + 1) * DECREASE_PER_UPGRADE);
             const nextDisplay = nextInterval > 0 ? formatInterval(nextInterval) : '0 мс';
-            intervalBtn.textContent = `Уменьшить интервал на 5% (${game.intervalUpgradeCount}/10) [${formatInterval(currentInterval)} → ${nextDisplay}]`;
+            intervalBtn.querySelector('.upgrade-label').textContent = `Интервал (${game.intervalUpgradeCount}/10) · ${formatInterval(currentInterval)} → ${nextDisplay}`;
         }
 
         passivePriceSpan.textContent = formatNumber(game.passivePrice);
@@ -237,13 +237,8 @@ function updateUI() {
         passiveNextPriceSpan.textContent = formatNumber(Math.round(nextPassivePrice));
 
         const reachedLimit = (game.passiveCount >= game.passiveMaxCount);
-        if (reachedLimit) {
-            passiveBtn.disabled = true;
-            passiveBtn.textContent = `Пассивная генерация +5% от роста Энергии (${game.passiveCount}/${game.passiveMaxCount})`;
-        } else {
-            passiveBtn.disabled = (game.energy < game.passivePrice);
-            passiveBtn.textContent = `Пассивная генерация +5% от роста Энергии (${game.passiveCount}/${game.passiveMaxCount})`;
-        }
+        passiveBtn.disabled = reachedLimit || game.energy < game.passivePrice;
+        passiveBtn.querySelector('.upgrade-label').textContent = `Пассивная генерация +5% (${game.passiveCount}/${game.passiveMaxCount})`;
 
         showProgress(prodBtn, game.prodPrice);
         showProgress(intervalBtn, game.intervalPrice, game.intervalUpgradeCount >= 10);
@@ -259,9 +254,9 @@ function updateUI() {
             const canPrestige = reachedLimit && (game.energy >= game.prestigePrice);
             prestigeBtn.disabled = !canPrestige;
             if (reachedLimit) {
-                prestigeBtn.innerHTML = `Создать престиж`;
+                prestigeBtn.querySelector('.upgrade-label').textContent = `Создать престиж`;
             } else {
-                prestigeBtn.innerHTML = `Престиж (нужно достичь лимита ${game.passiveMaxCount})`;
+                prestigeBtn.querySelector('.upgrade-label').textContent = `Престиж · пассивка ${game.passiveCount}/${game.passiveMaxCount}`;
             }
         } else {
             prestigeItem.style.display = 'none';

@@ -21,7 +21,6 @@ body {
     user-select: none;
     --accent: #b85a1a;
     --indicator: #ff8125;
-    --rest: #984413;
 }
 
 #tabs-sidebar button {
@@ -30,10 +29,10 @@ body {
     width: 100%;
     height: 56px;
     padding: 8px;
-    background: var(--rest);
+    background: #1c1b22;
     border: 0;
     border-right: 1px solid var(--accent);
-    border-bottom: 1px solid #101014;
+    border-bottom: 1px solid var(--accent);
     color: #fff;
     font: 700 1rem/1.3 'Roboto', 'Segoe UI', sans-serif;
     cursor: pointer;
@@ -45,7 +44,6 @@ body {
 #tabs-sidebar [data-tab="automation"] {
     --accent: #cc3333;
     --indicator: #ff6060;
-    --rest: #a52525;
     border-bottom-right-radius: 6px;
 }
 
@@ -53,8 +51,12 @@ body {
     box-shadow: inset 12px 0 var(--indicator);
 }
 
-#tabs-sidebar button:is(.active, :hover) {
+#tabs-sidebar button.active {
     background: var(--accent);
+}
+
+@media (hover: hover) {
+    #tabs-sidebar button:hover { background: var(--accent); }
 }
 
 #tabs-sidebar button:focus-visible {

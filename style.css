@@ -20,6 +20,7 @@ body {
     -webkit-user-select: none;
     user-select: none;
     --accent: #b85a1a;
+    --indicator: #ff8125;
     --rest: #984413;
 }
 
@@ -43,12 +44,13 @@ body {
 
 #tabs-sidebar [data-tab="automation"] {
     --accent: #cc3333;
+    --indicator: #ff6060;
     --rest: #a52525;
     border-bottom-right-radius: 6px;
 }
 
 #tabs-sidebar .active {
-    box-shadow: inset 12px 0 #ffd34d;
+    box-shadow: inset 12px 0 var(--indicator);
 }
 
 #tabs-sidebar button:is(.active, :hover) {

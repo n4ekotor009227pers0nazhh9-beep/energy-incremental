@@ -19,8 +19,8 @@ body {
     border-bottom-right-radius: 6px;
     -webkit-user-select: none;
     user-select: none;
-    --accent: #b85a1a;
-    --indicator: #ff8125;
+    --accent: #e85c00;
+    --indicator: #ff993d;
 }
 
 #tabs-sidebar button {
@@ -42,13 +42,13 @@ body {
 }
 
 #tabs-sidebar [data-tab="automation"] {
-    --accent: #cc3333;
-    --indicator: #ff6060;
+    --accent: #ed2626;
+    --indicator: #ff7373;
     border-bottom-right-radius: 6px;
 }
 
 #tabs-sidebar .active {
-    box-shadow: inset 12px 0 var(--indicator);
+    box-shadow: inset 8px 0 var(--indicator);
 }
 
 #tabs-sidebar button.active {

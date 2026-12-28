@@ -21,7 +21,6 @@ body {
     user-select: none;
     --accent: #e85c00;
     --outline: #a44100;
-    --indicator: #602600;
 }
 
 #tabs-sidebar button {
@@ -43,7 +42,6 @@ body {
 #tabs-sidebar [data-tab="automation"] {
     --accent: #ed2626;
     --outline: #ac1919;
-    --indicator: #660d0d;
     border-bottom-right-radius: 6px;
 }
 
@@ -54,7 +52,7 @@ body {
 }
 
 #tabs-sidebar .active {
-    box-shadow: inset 8px 0 var(--indicator);
+    box-shadow: inset 8px 0 var(--outline);
 }
 
 #tabs-sidebar button.active {
@@ -71,14 +69,41 @@ body {
 }
 
 .dropdown-header { position: relative; }
-#dropdown-arrow { position: absolute; left: 12px; }
+#dropdown-arrow {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 16px;
+    height: 12px;
+    font-size: 0;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform: translateY(-50%);
+}
+
+.dropdown-header[aria-expanded="false"] #dropdown-arrow {
+    transform: translateY(-50%) rotate(-90deg);
+}
 .dropdown-list.collapsed { display: none; }
 
 #tabs-sidebar .dropdown-item {
-    padding-left: 13px;
+    position: relative;
+    padding-left: 35px;
     text-align: left;
     font-size: .8rem;
     font-weight: 500;
+}
+
+#tabs-sidebar .dropdown-item::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
 /* === ОСНОВНОЙ КОНТЕНТ === */
@@ -249,6 +274,9 @@ body {
 
 @media (max-width: 520px) {
     #main-layout { grid-template-columns: 112px minmax(0, 1fr); }
+    #tabs-sidebar .dropdown-header { padding-left: 28px; }
+    #tabs-sidebar .dropdown-item { padding-left: 29px; }
+    #tabs-sidebar .dropdown-item::before { left: 13px; }
 }
 
 @media (max-width: 800px) {

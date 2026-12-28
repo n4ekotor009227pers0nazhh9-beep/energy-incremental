@@ -183,6 +183,7 @@ function updateUI() {
         } else {
             dropdownHeader.classList.remove('active');
         }
+        dropdownHeader.setAttribute('aria-expanded', String(isDropdownExpanded));
         dropdownArrow.textContent = isDropdownExpanded ? '▾' : '▸';
         if (isDropdownExpanded) {
             dropdownListSidebar.classList.remove('collapsed');
@@ -404,6 +405,11 @@ function startGameLoop() {
 }
 
 function toggleDropdown() {
+    if (getActiveTab() !== 'energy') {
+        isDropdownExpanded = true;
+        switchTab('energy');
+        return;
+    }
     isDropdownExpanded = !isDropdownExpanded;
     updateUI();
 }

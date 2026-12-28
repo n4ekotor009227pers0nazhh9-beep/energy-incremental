@@ -278,7 +278,7 @@ function updateUI() {
             prestigeMultiplierDisplay.style.display = 'block';
             const mult = game.prestigeMultiplier;
             const multStr = formatNumber(mult);
-            prestigeMultiplierText.innerHTML = `Рост увеличен в 1.03<sup>${game.prestigeCount}</sup> раз <span style="color: #6a6a6a;">(*${multStr})</span> - за счёт Престижей`;
+            prestigeMultiplierText.innerHTML = `Рост увеличен в 1.03<sup>${game.prestigeCount}</sup> раз (*${multStr}) - за счёт Престижей`;
             if (game.prestigeCount < 5) {
                 prestigeHint.textContent = 'На 5 престижах откроется вкладка Измерений Энергии';
                 prestigeHint.style.display = 'block';

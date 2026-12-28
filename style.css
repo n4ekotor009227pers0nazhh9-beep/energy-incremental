@@ -1,10 +1,12 @@
 :root {
+    --game-bg: #101014;
+    --stats-text: #b6b6b6;
     --energy: #e85c00;
     --energy-outline: #a44100;
 }
 
 body {
-    background: #101014;
+    background: var(--game-bg);
     margin: 0;
     font-family: 'Roboto', 'Segoe UI', sans-serif;
 }
@@ -163,8 +165,8 @@ body {
 
 #energy-display {
     color: #e0e8f0;
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: 1.5rem;
+    font-weight: 700;
     letter-spacing: 0.5px;
     text-align: center;
     margin-bottom: 0;
@@ -186,8 +188,8 @@ body {
 
 .upgrade-title {
     color: #ffffff;
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: 1.5rem;
+    font-weight: 700;
     margin: 0 0 4px 0;
     text-align: center;
 }
@@ -235,7 +237,7 @@ body {
     min-height: 100px;
     overflow: hidden;
     padding: 10px 6px 13px;
-    background: #1a1a1a;
+    background: var(--game-bg);
     color: #fff;
     border: 3px solid var(--energy);
     border-radius: 3px;
@@ -249,7 +251,7 @@ body {
 }
 
 .upgrades-grid .buy-button:enabled:hover {
-    background: color-mix(in srgb, var(--energy) 26%, #1a1a1a);
+    background: color-mix(in srgb, var(--energy) 26%, var(--game-bg));
 }
 
 .upgrades-grid .buy-button:disabled {
@@ -259,7 +261,8 @@ body {
 }
 
 .energy-rate {
-    color: #fff;
+    color: var(--stats-text);
+    font-weight: 700;
     font-size: 0.82rem;
     margin-top: 5px;
     text-align: center;
@@ -278,8 +281,8 @@ body {
 }
 
 .upgrades-grid .buy-button.empty-bar {
-    --bar-outline: #202020;
-    --bar-track: #1c1c1c;
+    --bar-outline: #282830;
+    --bar-track: var(--game-bg);
 }
 
 .upgrade-info, .upgrade-hint, .buy-button.maxed::after {
@@ -385,7 +388,7 @@ body {
 
 /* === ОТОБРАЖЕНИЕ ПРЕСТИЖЕЙ И МНОЖИТЕЛЯ === */
 #prestige-display {
-    color: #8a8a8a;
+    color: var(--stats-text);
     font-size: 0.9rem;
     margin-top: 8px;
     text-align: center;
@@ -395,7 +398,7 @@ body {
     font-weight: 500;
 }
 #prestige-multiplier-display {
-    color: #8a8a8a;
+    color: var(--stats-text);
     font-size: 0.7rem;
     margin-top: 4px;
     text-align: center;
@@ -405,7 +408,6 @@ body {
     font-weight: 500;
 }
 #prestige-hint {
-    color: #6a6a6a;
     font-size: 0.7rem;
     margin-top: 2px;
 }

@@ -6,7 +6,7 @@
 }
 
 body {
-    background: linear-gradient(to bottom, #a0a0a0, #303030) fixed;
+    background: linear-gradient(to bottom, #505050, #303030) fixed;
     margin: 0;
     font-family: 'Roboto', 'Segoe UI', sans-serif;
 }

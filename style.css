@@ -27,7 +27,7 @@ body {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    min-height: 56px;
+    height: 56px;
     padding: 8px;
     background: var(--rest);
     border: 0;
@@ -38,7 +38,7 @@ body {
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
-    transition: background-color .15s, box-shadow .15s;
+    transition: background-color .15s;
 }
 
 #tabs-sidebar [data-tab="automation"] {
@@ -48,7 +48,7 @@ body {
 }
 
 #tabs-sidebar .active {
-    box-shadow: inset 5px 0 #ffce89;
+    box-shadow: inset 12px 0 #ffd34d;
 }
 
 #tabs-sidebar button:is(.active, :hover) {
@@ -61,7 +61,7 @@ body {
 }
 
 .dropdown-header { position: relative; }
-#dropdown-arrow { position: absolute; left: 14px; }
+#dropdown-arrow { position: absolute; left: 17px; }
 .dropdown-list.collapsed { display: none; }
 
 #tabs-sidebar .dropdown-item {
@@ -241,7 +241,7 @@ body {
     #main-layout { grid-template-columns: 116px minmax(0, 1fr); }
     #tabs-sidebar button { font-size: .86rem; }
     #tabs-sidebar .dropdown-item { font-size: .8rem; }
-    #dropdown-arrow { left: 9px; }
+    #dropdown-arrow { left: 14px; }
     #main-content { padding: 20px 8px 0; }
     .debug-buttons-row, .debug-buttons-row-2 { flex-wrap: wrap; }
 }

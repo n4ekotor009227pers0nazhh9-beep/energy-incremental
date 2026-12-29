@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Энергетический Инкрементал</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=37">
+    <link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
@@ -40,14 +40,7 @@
                                 У вас <span class="energy-amount">0.0</span> Энергии
                                 <div class="energy-rate"></div>
                             </div>
-                            <div class="prestige-summary">
-                                <!-- ОТОБРАЖЕНИЕ ПРЕСТИЖЕЙ И МНОЖИТЕЛЯ -->
-                                <div id="prestige-display" style="display: none;"></div>
-                                <div id="prestige-multiplier-display" style="display: none;">
-                                    <div id="prestige-multiplier-text"></div>
-                                    <div id="prestige-hint"></div>
-                                </div>
-                            </div>
+
                         </div>
                     </div>
                     <hr id="separator">
@@ -60,42 +53,14 @@
                                 <p class="upgrade-title">Колонки улучшений Энергии</p>
 
                                 <div class="upgrades-grid">
-                                    <div class="upgrade-item">
-                                        <button class="buy-button" id="prod-upgrade-btn">
-                                            <span class="upgrade-label">×10 к производству Энергии</span>
-                                            <span class="upgrade-info">
-                                                Цена: <span id="prod-price">1</span> Э<br>Следующая: <span id="prod-next-price">15</span> Э <span class="multiplier-hint">(×15)</span>
-                                            </span>
-                                        </button>
-                                    </div>
-
-                                    <div class="upgrade-item">
-                                        <button class="buy-button" id="interval-upgrade-btn">
-                                            <span class="upgrade-label">Интервал (0/10)</span>
-                                            <span class="upgrade-info">
-                                                Цена: <span id="interval-price">5</span> Э<br>Следующая: <span id="interval-next-price">20</span> Э <span class="multiplier-hint">(×20)</span>
-                                            </span>
-                                        </button>
-                                    </div>
-
-                                    <div class="upgrade-item">
-                                        <button class="buy-button" id="passive-upgrade-btn">
-                                            <span class="upgrade-label">Пассивная генерация +5% (0/5)</span>
-                                            <span class="upgrade-info">
-                                                Цена: <span id="passive-price">1 000 000</span> Э<br>Следующая: <span id="passive-next-price">1 000 000</span> Э <span class="multiplier-hint">(^1.1)</span>
-                                            </span>
-                                        </button>
-                                    </div>
-
-                                    <div class="upgrade-item" id="prestige-item" style="display: none;">
-                                        <button class="buy-button prestige-btn" id="prestige-upgrade-btn">
-                                            <span class="upgrade-label">Создать престиж</span>
-                                            <span class="upgrade-info">
-                                                Цена: <span id="prestige-price">5e9</span> Э<br>Следующая: <span id="prestige-next-price">5e10</span> Э <span class="multiplier-hint">(×10)</span>
-                                            </span>
-                                        </button>
-                                        <div class="upgrade-hint">Энергия и улучшения сбросятся.<br><strong id="prestige-reward"></strong></div>
-                                    </div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 1</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 2</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 3</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 4</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 5</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 6</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 7</button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button">Кнопка 8</button></div>
                                 </div>
 
                             </div>
@@ -186,16 +151,12 @@
                     <button class="debug-btn" id="debug-boost-1000-btn">*1000 к росту</button>
                     <button class="debug-btn" id="debug-boost-1e6-btn">*1 000 000 к росту</button>
                 </div>
-                <div class="debug-buttons-row debug-buttons-row-2">
-                    <button class="debug-btn debug-prestige-btn" id="debug-add-prestige-btn">+1 Престиж</button>
-                    <button class="debug-btn debug-prestige-btn" id="debug-add-10-prestige-btn">+10 Престижей</button>
-                    <button class="debug-btn debug-prestige-btn" id="debug-multiply-prestige-btn">*10 Престижей</button>
-                </div>
+
             </div>
 
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=24"></script>
+    <script src="script.js?v=25"></script>
 </body>
 </html>

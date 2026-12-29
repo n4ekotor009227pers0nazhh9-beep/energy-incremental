@@ -9,6 +9,9 @@ const game = {
     productionPrice: 1,
     passivePrice: 10,
     passiveCount: 0,
+    passiveGrowthCount: 0,
+    passiveGrowthPrice: 1e10,
+    passiveEarnedPercent: 0,
     timeUpgradePrice: 2000,
     timeUpgradeCount: 0,
     timeBonusMultiplier: 1,
@@ -26,6 +29,9 @@ const productionButton = document.querySelector('[data-upgrade="production"]');
 const passiveButton = document.querySelector('[data-upgrade="passive"]');
 const productionPriceText = document.getElementById('production-price');
 const passivePriceText = document.getElementById('passive-price');
+const passiveGrowthButton = document.querySelector('[data-upgrade="passive-growth"]');
+const passiveGrowthPriceText = document.getElementById('passive-growth-price');
+const autoPassiveGrowth = document.getElementById('auto-passive-growth');
 const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
 const timeUpgradePriceText = document.getElementById('time-upgrade-price');
 const timeRateButton = document.querySelector('[data-upgrade="time-rate"]');
@@ -94,6 +100,14 @@ function formatNumber(value) {
     return Math.floor(value).toString();
 }
 
+function formatPercent(value) {
+    return Number(value.toFixed(6)).toString();
+}
+
+function getPassivePercent() {
+    return game.passiveCount * 5 + game.passiveEarnedPercent;
+}
+
 function getTimeBonus() {
     return game.timeBonusMultiplier;
 }
@@ -103,7 +117,7 @@ function getTimeRate() {
 }
 
 function getProductionPerTick() {
-    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05) * getTimeBonus();
+    return game.baseProduction * game.productionMultiplier * (1 + getPassivePercent() / 100) * getTimeBonus();
 }
 
 function switchTab(tabId) {
@@ -170,7 +184,7 @@ function updateUI() {
     // === ОБНОВЛЯЕМ ЭНЕРГИЮ ВО ВСЕХ МЕСТАХ ===
     const rate = getProductionPerTick() * 1000 / game.interval;
     energyRates.forEach(el => {
-        el.textContent = '+' + formatNumber(rate) + ' Э/сек';
+        el.textContent = '+' + formatNumber(rate) + ' Энергии/сек';
     });
     energyAmounts.forEach(el => {
         el.textContent = formatNumber(game.energy);
@@ -192,15 +206,17 @@ function updateUI() {
 
     productionButton.dataset.energyCost = game.productionPrice;
     passiveButton.dataset.energyCost = game.passivePrice;
+    passiveGrowthButton.dataset.energyCost = game.passiveGrowthPrice;
     timeUpgradeButton.dataset.energyCost = game.timeUpgradePrice;
     timeRateButton.dataset.energyCost = game.timeRateEnergyPrice;
     timeRateButton.dataset.timeCost = game.timeRateTimePrice;
     productionPriceText.textContent = formatNumber(game.productionPrice);
     passivePriceText.textContent = formatNumber(game.passivePrice);
+    passiveGrowthPriceText.textContent = formatNumber(game.passiveGrowthPrice);
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
     timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
-    passiveTotalText.textContent = game.passiveCount * 5;
+    passiveTotalText.textContent = formatPercent(getPassivePercent());
     timeBonusPrefix.textContent = game.timeUpgradeCount ? 'Бонус к множителю ' : 'Время даёт бонус ';
     timeBonusSymbol.textContent = game.timeUpgradeCount ? '+' : '*';
     timeBonusSuffix.textContent = game.timeUpgradeCount ? ' ' : ' к скорости роста Энергии ';
@@ -271,13 +287,15 @@ function updateUI() {
         automationBonus.style.display = game.timeUpgradeCount ? 'block' : 'none';
         autoTimeBonus.textContent = '*' + formatNumber(getTimeBonus());
 
-        autoPassiveContainer.style.display = game.passiveCount > 0 || game.timeUpgradeCount > 0 ? 'block' : 'none';
-        autoPassiveTextSpan.textContent = 'Вы пассивно получаете +' + (game.passiveCount * 5) + '% к вашему росту';
+        autoPassiveContainer.style.display = game.passiveCount > 0 || game.timeUpgradeCount > 0 || game.passiveGrowthCount > 0 ? 'block' : 'none';
+        autoPassiveTextSpan.textContent = 'Вы пассивно получаете +' + formatPercent(getPassivePercent()) + '% к вашему росту';
+        autoPassiveGrowth.style.display = game.passiveGrowthCount ? 'block' : 'none';
+        autoPassiveGrowth.textContent = 'Пассивный доход растёт на +' + formatPercent(game.passiveGrowthCount * 0.001) + '% за минуту';
     }
 }
 
 function buyUpgrade(type) {
-    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : game.timeRateEnergyPrice;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : game.passiveGrowthPrice;
     if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;
@@ -296,11 +314,14 @@ function buyUpgrade(type) {
         }
         game.timeUpgradeCount++;
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
-    } else {
+    } else if (type === 'time-rate') {
         game.time = Math.max(0, game.time - game.timeRateTimePrice);
         game.timeRateCount++;
         game.timeRateEnergyPrice *= 100;
         game.timeRateTimePrice *= 2;
+    } else if (type === 'passive-growth') {
+        game.passiveGrowthCount++;
+        game.passiveGrowthPrice *= 2;
     }
     updateUI();
     fitButtonText();
@@ -320,6 +341,7 @@ function startGameLoop() {
         const production = getProductionPerTick();
         game.energy += production;
         game.time += getTimeRate() * game.interval / 1000;
+        game.passiveEarnedPercent += game.passiveGrowthCount * 0.001 * game.interval / 60000;
         updateUI();
     }, game.interval);
 }
@@ -363,6 +385,7 @@ document.addEventListener('DOMContentLoaded', function() {
     passiveButton.addEventListener('click', () => buyUpgrade('passive'));
     timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));
     timeRateButton.addEventListener('click', () => buyUpgrade('time-rate'));
+    passiveGrowthButton.addEventListener('click', () => buyUpgrade('passive-growth'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

@@ -84,6 +84,23 @@ function switchTab(tabId) {
     Object.values(panels).forEach(p => p.classList.remove('active'));
     if (panels[tabId]) panels[tabId].classList.add('active');
     updateUI();
+    fitButtonText();
+}
+
+// Подбираем размер текста под доступное место, не меняя размеры кнопки.
+function fitButtonText() {
+    document.querySelectorAll('.placeholder-button').forEach(button => {
+        if (!button.clientWidth || !button.clientHeight) return;
+        const content = button.querySelector('.button-content');
+        const style = getComputedStyle(button);
+        const available = button.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        let size = 15;
+        content.style.fontSize = size + 'px';
+        while (size > 5 && (content.scrollHeight > available || content.scrollWidth > content.clientWidth)) {
+            size -= 0.25;
+            content.style.fontSize = size + 'px';
+        }
+    });
 }
 
 function updateUI() {
@@ -106,7 +123,11 @@ function updateUI() {
         el.textContent = formatNumber(game.time);
     });
 
-    timeBonusPreview.textContent = formatNumber(game.time);
+    const preview = formatNumber(game.time);
+    if (timeBonusPreview.textContent !== preview) {
+        timeBonusPreview.textContent = preview;
+        if (getActiveTab() === 'energy' && selectedSubtab === 'columns') fitButtonText();
+    }
 
     const showDropdown = true;
     if (showDropdown) {
@@ -207,6 +228,7 @@ function selectSubtab(subtabId) {
     selectedSubtab = subtabId;
     switchTab('energy');
     updateUI();
+    fitButtonText();
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -231,5 +253,8 @@ document.addEventListener('DOMContentLoaded', function() {
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });
     updateUI();
+    fitButtonText();
+    window.addEventListener('resize', fitButtonText);
+    if (document.fonts) document.fonts.ready.then(fitButtonText);
     startGameLoop();
 });

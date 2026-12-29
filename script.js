@@ -9,10 +9,10 @@ const game = {
     productionPrice: 1,
     passivePrice: 10,
     passiveCount: 0,
-    timeUpgradePrice: 100,
+    timeUpgradePrice: 2000,
     timeUpgradeCount: 0,
     timeRateCount: 0,
-    timeRateEnergyPrice: 5000,
+    timeRateEnergyPrice: 1e9,
     timeRateTimePrice: 5,
     interval: BASE_INTERVAL,
 };

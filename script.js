@@ -127,11 +127,11 @@ function getPassivePercent() {
 }
 
 function getPassiveExponent() {
-    return 3.5 - game.exponentReductionCount * 0.002;
+    return 3.5 - game.exponentReductionCount * 0.001;
 }
 
 function getTimeExponent() {
-    return 2 - game.exponentReductionCount * 0.002;
+    return 2 - game.exponentReductionCount * 0.001;
 }
 
 function formatExponent(value) {
@@ -273,9 +273,9 @@ function fitButtonText() {
 function getExponentWindow() {
     if (game.exponentReductionCount === 0) return { open: true, remaining: 0 };
     const elapsed = Math.max(0, Date.now() - (game.nextExponentClickAt - 60000));
-    const cycle = Math.max(1, Math.ceil((elapsed - 5000) / 60000));
-    const start = cycle * 60000 - 5000;
-    const end = cycle * 60000 + 5000;
+    const cycle = Math.max(1, Math.ceil((elapsed - 30000) / 60000));
+    const start = cycle * 60000 - 30000;
+    const end = cycle * 60000 + 30000;
     return {
         open: elapsed >= start && elapsed <= end,
         remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0,
@@ -351,7 +351,7 @@ function updateUI() {
     if (game.exponentReductionCount > 0) exponentPriceText.textContent = 'Цена: Бесплатно';
     exponentCooldownText.style.display = game.exponentReductionCount ? 'block' : 'none';
     exponentCooldownText.textContent = windowState.open
-        ? 'Окно нажатия: ещё ' + windowState.closesIn + ' сек'
+        ? 'Можно нажать'
         : 'До окна нажатия: ' + windowState.remaining + ' сек';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);

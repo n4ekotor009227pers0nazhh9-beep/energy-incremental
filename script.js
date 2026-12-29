@@ -289,14 +289,15 @@ function fitButtonText() {
 }
 
 function getClickWindow(count, nextClickAt) {
-    if (count === 0) return { open: true, remaining: 0 };
+    if (count === 0) return { open: true, remaining: 0, closesIn: 0 };
     const elapsed = Math.max(0, Date.now() - (nextClickAt - 60000));
     const cycle = Math.max(1, Math.ceil((elapsed - 30000) / 60000));
-    const start = cycle * 60000 - 30000;
+    const start = cycle * 60000;
     const end = cycle * 60000 + 30000;
     return {
         open: elapsed >= start && elapsed <= end,
-        remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0
+        remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0,
+        closesIn: Math.max(0, Math.ceil((end - elapsed) / 1000))
     };
 }
 
@@ -378,13 +379,13 @@ function updateUI() {
     if (game.exponentReductionCount > 0) exponentPriceText.textContent = 'Цена: Бесплатно';
     exponentCooldownText.style.display = game.exponentReductionCount ? 'block' : 'none';
     exponentCooldownText.textContent = windowState.open
-        ? 'Можно нажать'
+        ? 'Можно нажать (ещё ' + windowState.closesIn + ' сек)'
         : 'До окна нажатия: ' + windowState.remaining + ' сек';
     const speedWindow = getTimeSpeedWindow();
     if (game.timeSpeedClicks > 0) timeSpeedPriceText.textContent = 'Цена: Бесплатно';
     timeSpeedCooldownText.style.display = game.timeSpeedClicks ? 'block' : 'none';
     timeSpeedCooldownText.textContent = speedWindow.open
-        ? 'Можно нажать'
+        ? 'Можно нажать (ещё ' + speedWindow.closesIn + ' сек)'
         : 'До окна нажатия: ' + speedWindow.remaining + ' сек';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);

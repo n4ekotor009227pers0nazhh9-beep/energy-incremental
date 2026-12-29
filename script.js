@@ -25,6 +25,10 @@ const game = {
     interval: BASE_INTERVAL,
 };
 
+const SAVE_KEY = 'energy-incremental-save-v1';
+let lastTickAt = Date.now();
+let savingEnabled = true;
+
 // === DOM ===
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
@@ -144,6 +148,86 @@ function getTimeRate() {
 
 function getProductionPerTick() {
     return game.baseProduction * game.productionMultiplier * (1 + getPassivePercent() / 100) * getTimeBonus();
+}
+
+// Сумма всех игровых тиков за прошедшее время, включая рост пассивного бонуса.
+function advanceGameTo(now) {
+    if (now < lastTickAt) {
+        lastTickAt = now;
+        return;
+    }
+    const ticks = Math.floor((now - lastTickAt) / game.interval);
+    if (ticks <= 0) return;
+
+    const passivePerTick = game.passiveGrowthCount * 0.001 * game.interval / 60000;
+    const basePerTick = game.baseProduction * game.productionMultiplier * getTimeBonus();
+    const passiveFactorSum = ticks * (1 + getPassivePercent() / 100) +
+        (passivePerTick / 100) * ticks * (ticks - 1) / 2;
+
+    game.energy += basePerTick * passiveFactorSum;
+    game.time += ticks * getTimeRate() * game.interval / 1000;
+    game.passiveEarnedPercent += ticks * passivePerTick;
+    lastTickAt += ticks * game.interval;
+}
+
+function showSaveWarning(message) {
+    const warning = document.getElementById('save-warning');
+    warning.textContent = message;
+    warning.hidden = false;
+}
+
+function saveGame() {
+    if (!savingEnabled) return;
+    if (!Object.values(game).every(Number.isFinite) || !Number.isFinite(lastTickAt)) {
+        savingEnabled = false;
+        showSaveWarning('Сохранение приостановлено: число превысило предел игры.');
+        return;
+    }
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            version: 1,
+            savedAt: Date.now(),
+            lastTickAt,
+            game
+        }));
+    } catch (error) {
+        savingEnabled = false;
+        showSaveWarning('Не удалось сохранить игру. Проверьте доступ браузера к хранилищу.');
+        console.error('Ошибка сохранения:', error);
+    }
+}
+
+function loadGame() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const save = JSON.parse(raw);
+        if (!save || save.version !== 1 || !save.game ||
+            !Number.isFinite(save.lastTickAt) || save.lastTickAt < 0 ||
+            !Number.isFinite(save.savedAt) || save.savedAt < 0 ||
+            save.lastTickAt > save.savedAt ||
+            !Object.keys(game).every(key => typeof save.game[key] === 'number' &&
+                Number.isFinite(save.game[key]) && save.game[key] >= 0) ||
+            save.game.interval <= 0 || save.game.productionMarkup < 1.5 ||
+            ['productionPrice', 'passivePrice', 'markupReductionPrice', 'passiveGrowthPrice',
+                'timeUpgradePrice', 'timeRateEnergyPrice', 'timeRateTimePrice']
+                .some(key => save.game[key] <= 0) ||
+            ['passiveCount', 'passiveGrowthCount', 'timeUpgradeCount', 'timeRateCount',
+                'exponentReductionCount'].some(key => !Number.isSafeInteger(save.game[key]))) {
+            throw new Error('invalid save');
+        }
+        Object.keys(game).forEach(key => { game[key] = save.game[key]; });
+        lastTickAt = save.lastTickAt;
+    } catch (error) {
+        savingEnabled = false;
+        showSaveWarning('Не удалось прочитать сохранение. Оно не перезаписано.');
+        console.error('Ошибка загрузки:', error);
+    }
+}
+
+function syncAndSave() {
+    advanceGameTo(Date.now());
+    saveGame();
 }
 
 function switchTab(tabId) {
@@ -351,6 +435,7 @@ function updateUI() {
 }
 
 function buyUpgrade(type) {
+    advanceGameTo(Date.now());
     const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : game.exponentReductionCount > 0 ? 0 : 1e13;
     if (type === 'markup-reduction' && game.productionMarkup <= 1.5) return;
     if (type === 'exponent-reduction' && (!getExponentWindow().open || (game.exponentReductionCount === 0 && game.time + 30e-12 < 30))) return;
@@ -388,13 +473,16 @@ function buyUpgrade(type) {
         game.exponentReductionCount++;
         game.nextExponentClickAt = Date.now() + 60000;
     }
+    saveGame();
     updateUI();
     fitButtonText();
 }
 
 // === DEBUG ===
 function debugBoost(multiplier) {
+    advanceGameTo(Date.now());
     game.productionMultiplier *= multiplier;
+    saveGame();
     updateUI();
     console.log(`Debug: productionMultiplier умножен на ${multiplier}, теперь =`, game.productionMultiplier);
 }
@@ -403,10 +491,7 @@ let timer = null;
 function startGameLoop() {
     if (timer) clearInterval(timer);
     timer = setInterval(() => {
-        const production = getProductionPerTick();
-        game.energy += production;
-        game.time += getTimeRate() * game.interval / 1000;
-        game.passiveEarnedPercent += game.passiveGrowthCount * 0.001 * game.interval / 60000;
+        advanceGameTo(Date.now());
         updateUI();
     }, game.interval);
 }
@@ -456,8 +541,24 @@ document.addEventListener('DOMContentLoaded', function() {
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });
+    loadGame();
+    advanceGameTo(Date.now());
+    saveGame();
     updateUI();
     fitButtonText();
+    setInterval(syncAndSave, 5000);
+    document.addEventListener('visibilitychange', () => {
+        syncAndSave();
+        if (document.visibilityState === 'visible') updateUI();
+    });
+    window.addEventListener('storage', event => {
+        if (event.key === SAVE_KEY && event.newValue !== null) {
+            savingEnabled = false;
+            showSaveWarning('Игра открыта в другой вкладке. Сохранение в этой вкладке отключено.');
+        }
+    });
+    window.addEventListener('pagehide', syncAndSave);
+    window.addEventListener('beforeunload', syncAndSave);
     window.addEventListener('resize', fitButtonText);
     if (document.fonts) document.fonts.ready.then(fitButtonText);
     startGameLoop();

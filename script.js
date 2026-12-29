@@ -13,6 +13,7 @@ const game = {
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
 const timeRates = document.querySelectorAll('.time-rate');
+const timeBonusPreview = document.getElementById('time-bonus-preview');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
 const autoEnergyAmount = document.getElementById('auto-energy-amount');
 const autoInterval = document.getElementById('auto-interval');
@@ -104,6 +105,8 @@ function updateUI() {
     timeAmounts.forEach(el => {
         el.textContent = formatNumber(game.time);
     });
+
+    timeBonusPreview.textContent = formatNumber(game.time);
 
     const showDropdown = true;
     if (showDropdown) {

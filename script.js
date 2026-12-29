@@ -127,15 +127,15 @@ function getPassivePercent() {
 }
 
 function getPassiveExponent() {
-    return 3.5 - game.exponentReductionCount * 0.01;
+    return 3.5 - game.exponentReductionCount * 0.002;
 }
 
 function getTimeExponent() {
-    return 2 - game.exponentReductionCount * 0.01;
+    return 2 - game.exponentReductionCount * 0.002;
 }
 
 function formatExponent(value) {
-    return Number(value.toFixed(2)).toString();
+    return Number(value.toFixed(3)).toString();
 }
 
 function getTimeBonus() {

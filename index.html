@@ -36,6 +36,9 @@
             font-size: 0.82rem;
             margin-top: 5px;
         }
+        .upgrades-grid { gap: calc(28px / 1.5) 16px; }
+        @media (max-width: 740px) { .upgrades-grid { gap: 12px; } }
+        .automation-bonus { color: #e0e8f0; font-size: 1rem; font-weight: 400; text-align: center; letter-spacing: 0.3px; margin: 8px 0 0; padding: 0; }
         .button-energy { color: var(--energy); }
         .button-time { color: #438dff; }
         .upgrades-grid .placeholder-button {
@@ -100,7 +103,7 @@
                                 <div class="energy-rate"></div>
                             </div>
                             <div class="time-display">
-                                У вас <span class="time-amount">0.00</span> времени
+                                У вас <span class="time-amount">0.00</span> Времени
                                 <div class="time-rate"></div>
                             </div>
                         </div>
@@ -115,10 +118,10 @@
                                 <p class="upgrade-title">Колонки улучшений Энергии</p>
 
                                 <div class="upgrades-grid">
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="1" data-upgrade="production" type="button" disabled><span class="button-content"><span><span class="button-energy">*10</span> Энергии</span><span>Цена: <span class="button-energy" id="production-price">1</span> Энергии</span><span>Наценка: *<span class="button-energy">15</span></span></span></button></div>
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="10" data-upgrade="passive" type="button" disabled><span class="button-content"><span>+5% пассивного роста</span><span>Цена: <span class="button-energy" id="passive-price">10</span> Энергии</span><span>Наценка: ^<span class="button-energy">1.05</span></span></span></button></div>
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar long-description" data-energy-cost="100" data-time-required="1" data-upgrade="time" type="button" disabled><span class="button-content"><span>Время даёт бонус <span class="button-time">*<span id="time-bonus-preview">0.00</span></span> к скорости роста Энергии (следующий бонус в 10 раз меньше и не будет уменьшаться)</span><span>Требование: время &gt;= 1</span><span>Цена: <span class="button-energy" id="time-upgrade-price">100</span> Энергии</span><span>Наценка: ^<span class="button-energy">2</span></span></span></button></div>
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 4</span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="1" data-upgrade="production" type="button" disabled><span class="button-content"><span>Получать <span class="button-energy">*10</span> Энергии</span><span>Цена: <span class="button-energy" id="production-price">1</span> Энергии</span><span>Наценка: *<span class="button-energy">15</span></span></span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="10" data-upgrade="passive" type="button" disabled><span class="button-content"><span>Получать +5% к пассивному росту (уже есть +<span id="passive-total">0</span>%)</span><span>Цена: <span class="button-energy" id="passive-price">10</span> Энергии</span><span>Наценка: ^<span class="button-energy">1.25</span></span></span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar long-description" data-energy-cost="100" data-time-required="1" data-upgrade="time" type="button" disabled><span class="button-content"><span>Время даёт бонус <span class="button-time">*<span id="time-bonus-preview">0.00</span></span> к скорости роста Энергии <span id="time-upgrade-hint">(следующий бонус в 10 раз меньше и не будет уменьшаться)</span></span><span>Требование: время &gt;= <span class="button-time">1</span></span><span>Цена: <span class="button-energy" id="time-upgrade-price">100</span> Энергии</span><span>Наценка: ^<span class="button-energy">2</span></span></span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="5000" data-time-cost="5" data-upgrade="time-rate" type="button" disabled><span class="button-content"><span>Время растёт на <span class="button-time">+0.01</span> секунд быстрее в секунду</span><span>Цена: <span class="button-energy" id="time-rate-energy-price">5000</span> Энергии и <span class="button-time" id="time-rate-time-price">5</span> Времени</span><span>Наценка: *<span class="button-energy">100</span> к Энергии, *<span class="button-time">2</span> к Времени</span></span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 5</span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 6</span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 7</span></button></div>
@@ -136,7 +139,7 @@
                                 <div class="energy-rate"></div>
                             </div>
                             <div class="time-display">
-                                У вас <span class="time-amount">0.00</span> времени
+                                У вас <span class="time-amount">0.00</span> Времени
                                 <div class="time-rate"></div>
                             </div>
                         </div>
@@ -157,7 +160,7 @@
                                 <div class="energy-rate"></div>
                             </div>
                             <div class="time-display">
-                                У вас <span class="time-amount">0.00</span> времени
+                                У вас <span class="time-amount">0.00</span> Времени
                                 <div class="time-rate"></div>
                             </div>
                         </div>
@@ -165,12 +168,15 @@
                     <hr id="separator">
                     <p id="automation-message">
                         <span class="red-accent">[А1]</span> 
-                        <span id="auto-text">Вы получаете <strong id="auto-energy-amount" class="auto-energy-value">+0.10</strong> Энергия / <span id="auto-interval">1.0 с</span></span>
-                        <span class="automation-time">Вы получаете <strong id="auto-time-amount" class="time-amount">+0.01</strong> Времени / 1.0 с</span>
+                        <span id="auto-text">Вы получаете <strong id="auto-energy-amount" class="auto-energy-value">+0.10</strong> Энергия / <span id="auto-interval">1.0 сек</span></span>
+                        <span class="automation-time">Вы получаете <strong id="auto-time-amount" class="time-amount">+0.01</strong> Времени / 1.0 сек</span>
                     </p>
                     <p id="automation-passive" style="display: none;">
                         <span class="red-accent">[А2]</span> 
                         <span id="auto-passive-text">Вы пассивно получаете +0% к вашему росту</span>
+                    </p>
+                    <p id="automation-bonus" class="automation-bonus" style="display: none;">
+                        <span class="red-accent">[А3]</span> Вы получаете <strong class="time-amount" id="auto-time-bonus">*1.00</strong> бонус к Энергии
                     </p>
                 </div>
 
@@ -191,6 +197,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=33"></script>
+    <script src="script.js?v=34"></script>
 </body>
 </html>

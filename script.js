@@ -11,6 +11,9 @@ const game = {
     passiveCount: 0,
     timeUpgradePrice: 100,
     timeUpgradeCount: 0,
+    timeRateCount: 0,
+    timeRateEnergyPrice: 5000,
+    timeRateTimePrice: 5,
     interval: BASE_INTERVAL,
 };
 
@@ -24,6 +27,13 @@ const productionPriceText = document.getElementById('production-price');
 const passivePriceText = document.getElementById('passive-price');
 const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
 const timeUpgradePriceText = document.getElementById('time-upgrade-price');
+const timeRateButton = document.querySelector('[data-upgrade="time-rate"]');
+const timeRateEnergyPriceText = document.getElementById('time-rate-energy-price');
+const timeRateTimePriceText = document.getElementById('time-rate-time-price');
+const passiveTotalText = document.getElementById('passive-total');
+const timeUpgradeHint = document.getElementById('time-upgrade-hint');
+const autoTimeBonus = document.getElementById('auto-time-bonus');
+const automationBonus = document.getElementById('automation-bonus');
 const timeRates = document.querySelectorAll('.time-rate');
 const timeBonusPreview = document.getElementById('time-bonus-preview');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
@@ -80,9 +90,16 @@ function formatNumber(value) {
     return Math.floor(value).toString();
 }
 
+function getTimeBonus() {
+    return game.timeUpgradeCount ? game.time * (1 + (game.timeUpgradeCount - 1) * 0.1) : 1;
+}
+
+function getTimeRate() {
+    return TIME_PER_SECOND * (1 + game.timeRateCount);
+}
+
 function getProductionPerTick() {
-    const timeBonus = game.timeUpgradeCount ? game.time * (1 + (game.timeUpgradeCount - 1) * 0.1) : 1;
-    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05) * timeBonus;
+    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05) * getTimeBonus();
 }
 
 function switchTab(tabId) {
@@ -128,7 +145,7 @@ function fitButtonText() {
 function updateUpgradeProgress() {
     progressButtons.forEach(button => {
         const price = Number(button.dataset.energyCost);
-        const requiredTime = Number(button.dataset.timeRequired || 0);
+        const requiredTime = Math.max(Number(button.dataset.timeRequired || 0), Number(button.dataset.timeCost || 0));
         const energyProgress = Math.min(1, game.energy / price);
         const timeProgress = requiredTime ? Math.min(1, game.time / requiredTime) : 1;
         const progress = Math.max(0, Math.min(energyProgress, timeProgress));
@@ -157,7 +174,7 @@ function updateUI() {
 
 
     timeRates.forEach(el => {
-        el.textContent = '+' + formatNumber(TIME_PER_SECOND) + ' времени/сек';
+        el.textContent = '+' + formatNumber(getTimeRate()) + ' Времени/сек';
     });
     timeAmounts.forEach(el => {
         el.textContent = formatNumber(game.time);
@@ -172,9 +189,15 @@ function updateUI() {
     productionButton.dataset.energyCost = game.productionPrice;
     passiveButton.dataset.energyCost = game.passivePrice;
     timeUpgradeButton.dataset.energyCost = game.timeUpgradePrice;
+    timeRateButton.dataset.energyCost = game.timeRateEnergyPrice;
+    timeRateButton.dataset.timeCost = game.timeRateTimePrice;
     productionPriceText.textContent = formatNumber(game.productionPrice);
     passivePriceText.textContent = formatNumber(game.passivePrice);
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
+    timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
+    timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
+    passiveTotalText.textContent = game.passiveCount * 5;
+    timeUpgradeHint.textContent = game.timeUpgradeCount ? '(в 10 раз меньше текущего времени)' : '(следующий бонус в 10 раз меньше и не будет уменьшаться)';
     updateUpgradeProgress();
 
     const showDropdown = true;
@@ -231,13 +254,15 @@ function updateUI() {
         const productionPerTick = getProductionPerTick();
         let intervalDisplay;
         if (game.interval >= 1000) {
-            intervalDisplay = (game.interval / 1000).toFixed(1) + ' с';
+            intervalDisplay = (game.interval / 1000).toFixed(1) + ' сек';
         } else {
             intervalDisplay = Math.round(game.interval) + ' мс';
         }
         autoEnergyAmount.textContent = '+' + formatNumber(productionPerTick);
         autoInterval.textContent = intervalDisplay;
-        autoTimeAmount.textContent = '+' + formatNumber(TIME_PER_SECOND);
+        autoTimeAmount.textContent = '+' + formatNumber(getTimeRate());
+        automationBonus.style.display = game.timeUpgradeCount ? 'block' : 'none';
+        autoTimeBonus.textContent = '*' + formatNumber(getTimeBonus());
 
         autoPassiveContainer.style.display = 'block';
         autoPassiveTextSpan.textContent = 'Вы пассивно получаете +' + (game.passiveCount * 5) + '% к вашему росту';
@@ -245,7 +270,8 @@ function updateUI() {
 }
 
 function buyUpgrade(type) {
-    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : game.timeUpgradePrice;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : game.timeRateEnergyPrice;
+    if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;
     game.energy = Math.max(0, game.energy - price);
@@ -254,10 +280,15 @@ function buyUpgrade(type) {
         game.productionPrice *= 15;
     } else if (type === 'passive') {
         game.passiveCount++;
-        game.passivePrice = Math.pow(game.passivePrice, 1.05);
-    } else {
+        game.passivePrice = Math.pow(game.passivePrice, 1.25);
+    } else if (type === 'time') {
         game.timeUpgradeCount++;
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
+    } else {
+        game.time = Math.max(0, game.time - game.timeRateTimePrice);
+        game.timeRateCount++;
+        game.timeRateEnergyPrice *= 100;
+        game.timeRateTimePrice *= 2;
     }
     updateUI();
     fitButtonText();
@@ -276,7 +307,7 @@ function startGameLoop() {
     timer = setInterval(() => {
         const production = getProductionPerTick();
         game.energy += production;
-        game.time += TIME_PER_SECOND * game.interval / 1000;
+        game.time += getTimeRate() * game.interval / 1000;
         updateUI();
     }, game.interval);
 }
@@ -319,6 +350,7 @@ document.addEventListener('DOMContentLoaded', function() {
     productionButton.addEventListener('click', () => buyUpgrade('production'));
     passiveButton.addEventListener('click', () => buyUpgrade('passive'));
     timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));
+    timeRateButton.addEventListener('click', () => buyUpgrade('time-rate'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

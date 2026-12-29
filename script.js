@@ -37,6 +37,9 @@ const autoTimeBonus = document.getElementById('auto-time-bonus');
 const automationBonus = document.getElementById('automation-bonus');
 const timeRates = document.querySelectorAll('.time-rate');
 const timeBonusPreview = document.getElementById('time-bonus-preview');
+const timeBonusPrefix = document.getElementById('time-bonus-prefix');
+const timeBonusSymbol = document.getElementById('time-bonus-symbol');
+const timeBonusSuffix = document.getElementById('time-bonus-suffix');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
 const autoEnergyAmount = document.getElementById('auto-energy-amount');
 const autoInterval = document.getElementById('auto-interval');
@@ -198,6 +201,9 @@ function updateUI() {
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
     timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
     passiveTotalText.textContent = game.passiveCount * 5;
+    timeBonusPrefix.textContent = game.timeUpgradeCount ? 'Бонус к множителю ' : 'Время даёт бонус ';
+    timeBonusSymbol.textContent = game.timeUpgradeCount ? '+' : '*';
+    timeBonusSuffix.textContent = game.timeUpgradeCount ? ' ' : ' к скорости роста Энергии ';
     timeUpgradeHint.textContent = game.timeUpgradeCount ? '(в 10 раз меньше текущего времени)' : '(следующий бонус в 10 раз меньше и не будет уменьшаться)';
     updateUpgradeProgress();
 
@@ -265,7 +271,7 @@ function updateUI() {
         automationBonus.style.display = game.timeUpgradeCount ? 'block' : 'none';
         autoTimeBonus.textContent = '*' + formatNumber(getTimeBonus());
 
-        autoPassiveContainer.style.display = 'block';
+        autoPassiveContainer.style.display = game.passiveCount > 0 || game.timeUpgradeCount > 0 ? 'block' : 'none';
         autoPassiveTextSpan.textContent = 'Вы пассивно получаете +' + (game.passiveCount * 5) + '% к вашему росту';
     }
 }

@@ -27,6 +27,7 @@ const game = {
     interval: BASE_INTERVAL,
 };
 
+const initialGame = Object.freeze({ ...game });
 const SAVE_KEY = 'energy-incremental-save-v1';
 let lastTickAt = Date.now();
 let savingEnabled = true;
@@ -51,8 +52,10 @@ const markupReductionAmount = document.getElementById('markup-reduction-amount')
 const exponentReductionButton = document.querySelector('[data-upgrade="exponent-reduction"]');
 const exponentCooldownText = document.getElementById('exponent-cooldown');
 const exponentPriceText = document.getElementById('exponent-price');
+const initialExponentPriceHTML = exponentPriceText.innerHTML;
 const timeSpeedButton = document.querySelector('[data-upgrade="time-speed"]');
 const timeSpeedPriceText = document.getElementById('time-speed-price');
+const initialTimeSpeedPriceHTML = timeSpeedPriceText.innerHTML;
 const timeSpeedCooldownText = document.getElementById('time-speed-cooldown');
 const autoTimeSpeed = document.getElementById('auto-time-speed');
 const autoTimeSpeedAmount = document.getElementById('auto-time-speed-amount');
@@ -103,8 +106,10 @@ let isDropdownExpanded = true;
 function getActiveTab() {
     const energyPanel = document.getElementById('tab-energy');
     const autoPanel = document.getElementById('tab-automation');
+    const settingsPanel = document.getElementById('tab-settings');
     if (energyPanel.classList.contains('active')) return 'energy';
     if (autoPanel.classList.contains('active')) return 'automation';
+    if (settingsPanel.classList.contains('active')) return 'settings';
     return 'energy';
 }
 
@@ -246,7 +251,8 @@ function switchTab(tabId) {
     const tabs = document.querySelectorAll('.tab-button');
     const panels = {
         energy: document.getElementById('tab-energy'),
-        automation: document.getElementById('tab-automation')
+        automation: document.getElementById('tab-automation'),
+        settings: document.getElementById('tab-settings')
     };
     tabs.forEach(t => t.classList.remove('active'));
     const activeButton = document.querySelector(`.tab-button[data-tab="${tabId}"]`);
@@ -511,6 +517,20 @@ function buyUpgrade(type) {
     fitButtonText();
 }
 
+function resetGame() {
+    Object.assign(game, initialGame);
+    lastTickAt = Date.now();
+    selectedSubtab = 'columns';
+    isDropdownExpanded = true;
+    exponentPriceText.innerHTML = initialExponentPriceHTML;
+    timeSpeedPriceText.innerHTML = initialTimeSpeedPriceHTML;
+    document.getElementById('save-warning').hidden = true;
+    savingEnabled = true;
+    saveGame();
+    switchTab('energy');
+    startGameLoop();
+}
+
 // === DEBUG ===
 function debugBoost(multiplier) {
     advanceGameTo(Date.now());
@@ -564,6 +584,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    document.getElementById('reset-save-btn').addEventListener('click', resetGame);
     productionButton.addEventListener('click', () => buyUpgrade('production'));
     passiveButton.addEventListener('click', () => buyUpgrade('passive'));
     timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));

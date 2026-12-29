@@ -280,7 +280,7 @@ function buyUpgrade(type) {
         game.productionPrice *= 15;
     } else if (type === 'passive') {
         game.passiveCount++;
-        game.passivePrice = Math.pow(game.passivePrice, 2.1);
+        game.passivePrice = Math.pow(game.passivePrice, 3);
     } else if (type === 'time') {
         game.timeUpgradeCount++;
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);

@@ -186,6 +186,19 @@ function fitButtonText() {
     });
 }
 
+function getExponentWindow() {
+    if (game.exponentReductionCount === 0) return { open: true, remaining: 0 };
+    const elapsed = Math.max(0, Date.now() - (game.nextExponentClickAt - 60000));
+    const cycle = Math.max(1, Math.ceil((elapsed - 5000) / 60000));
+    const start = cycle * 60000 - 5000;
+    const end = cycle * 60000 + 5000;
+    return {
+        open: elapsed >= start && elapsed <= end,
+        remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0,
+        closesIn: Math.max(0, Math.ceil((end - elapsed) / 1000))
+    };
+}
+
 function updateUpgradeProgress() {
     progressButtons.forEach(button => {
         const unlockedFree = button.dataset.upgrade === 'exponent-reduction' && game.exponentReductionCount > 0;
@@ -200,7 +213,7 @@ function updateUpgradeProgress() {
         button.classList.toggle('empty-bar', empty);
         const implemented = Boolean(button.dataset.upgrade);
         const capped = button.dataset.upgrade === 'markup-reduction' && game.productionMarkup <= 1.5;
-        const cooling = button.dataset.upgrade === 'exponent-reduction' && Date.now() < game.nextExponentClickAt;
+        const cooling = button.dataset.upgrade === 'exponent-reduction' && !getExponentWindow().open;
         button.classList.toggle('ready', ready && implemented && !capped && !cooling);
         button.disabled = !ready || !implemented || capped || cooling;
         button.style.setProperty('--progress', (ready ? 100 : progress * 100) + '%');
@@ -250,10 +263,12 @@ function updateUI() {
     const capped = game.productionMarkup <= 1.5;
     markupReductionDescription.firstChild.textContent = capped ? 'Достигнут предел наценки ×1.5 ' : 'Уменьшить множитель наценки на 1 кнопку на ';
     markupReductionAmount.textContent = capped ? '' : '-' + formatExponent(Math.min(1, game.productionMarkup - 1.5));
-    const remaining = Math.max(0, Math.ceil((game.nextExponentClickAt - Date.now()) / 1000));
+    const windowState = getExponentWindow();
     if (game.exponentReductionCount > 0) exponentPriceText.textContent = 'Цена: Бесплатно';
-    exponentCooldownText.style.display = remaining ? 'block' : 'none';
-    exponentCooldownText.textContent = remaining ? 'Повтор через ' + remaining + ' сек' : '';
+    exponentCooldownText.style.display = game.exponentReductionCount ? 'block' : 'none';
+    exponentCooldownText.textContent = windowState.open
+        ? 'Окно нажатия: ещё ' + windowState.closesIn + ' сек'
+        : 'До окна нажатия: ' + windowState.remaining + ' сек';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
     timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
@@ -338,7 +353,7 @@ function updateUI() {
 function buyUpgrade(type) {
     const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : game.exponentReductionCount > 0 ? 0 : 1e13;
     if (type === 'markup-reduction' && game.productionMarkup <= 1.5) return;
-    if (type === 'exponent-reduction' && (Date.now() < game.nextExponentClickAt || (game.exponentReductionCount === 0 && game.time + 30e-12 < 30))) return;
+    if (type === 'exponent-reduction' && (!getExponentWindow().open || (game.exponentReductionCount === 0 && game.time + 30e-12 < 30))) return;
     if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;

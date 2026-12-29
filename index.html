@@ -19,18 +19,26 @@
         @media (max-width: 520px) {
             #tabs-sidebar .subtab-icon { left: 8px; }
         }
-        #energy-display { position: relative; width: 100%; }
-        .time-display {
-            position: absolute;
-            left: calc(50% + 175px);
-            top: 0;
-            color: var(--stats-text);
-            white-space: nowrap;
+        #energy-display { width: 100%; }
+        .resource-stats {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 64px;
         }
+        .energy-display, .time-display { text-align: center; }
+        .time-display { color: var(--stats-text); }
+        .auto-energy-value { color: var(--energy); font-weight: 700; }
         .time-amount { color: #438dff; font-weight: 700; }
+        .time-rate {
+            color: var(--stats-text);
+            font-weight: 700;
+            font-size: 0.82rem;
+            margin-top: 5px;
+        }
         .automation-time { display: block; margin-top: 8px; }
         @media (max-width: 700px) {
-            .time-display { position: static; margin-top: 8px; white-space: normal; }
+            .resource-stats { gap: 16px; flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -62,13 +70,15 @@
                 <!-- ВКЛАДКА "ЭНЕРГИЯ" -->
                 <div id="tab-energy" class="tab-panel active">
                     <div id="energy-display">
-                        <div class="stats-row">
-                            <div>
+                        <div class="resource-stats">
+                            <div class="energy-display">
                                 У вас <span class="energy-amount">0.0</span> Энергии
                                 <div class="energy-rate"></div>
-                                <div class="time-display">У вас <span class="time-amount">0.00</span> времени</div>
                             </div>
-
+                            <div class="time-display">
+                                У вас <span class="time-amount">0.00</span> времени
+                                <div class="time-rate"></div>
+                            </div>
                         </div>
                     </div>
                     <hr id="separator">
@@ -96,10 +106,17 @@
                             <!-- ПАНЕЛЬ "ИЗМЕРЕНИЯ" -->
                             <div id="subtab-dimensions" class="subtab-panel">
                                 <div id="energy-display">
-                                    У вас <span class="energy-amount">0.0</span> Энергии
-                                    <div class="energy-rate"></div>
-                                <div class="time-display">У вас <span class="time-amount">0.00</span> времени</div>
-                                </div>
+                        <div class="resource-stats">
+                            <div class="energy-display">
+                                У вас <span class="energy-amount">0.0</span> Энергии
+                                <div class="energy-rate"></div>
+                            </div>
+                            <div class="time-display">
+                                У вас <span class="time-amount">0.00</span> времени
+                                <div class="time-rate"></div>
+                            </div>
+                        </div>
+                    </div>
                                 <hr id="separator">
 
                             </div>
@@ -110,19 +127,26 @@
                 <!-- ВКЛАДКА "АВТОМАТИКА" -->
                 <div id="tab-automation" class="tab-panel">
                     <div id="energy-display">
-                        У вас <span class="energy-amount">0.0</span> Энергии
-                        <div class="energy-rate"></div>
-                                <div class="time-display">У вас <span class="time-amount">0.00</span> времени</div>
+                        <div class="resource-stats">
+                            <div class="energy-display">
+                                У вас <span class="energy-amount">0.0</span> Энергии
+                                <div class="energy-rate"></div>
+                            </div>
+                            <div class="time-display">
+                                У вас <span class="time-amount">0.00</span> времени
+                                <div class="time-rate"></div>
+                            </div>
+                        </div>
                     </div>
                     <hr id="separator">
                     <p id="automation-message">
                         <span class="red-accent">[А1]</span> 
-                        <span id="auto-text">вы получаете <strong id="auto-energy-amount" class="energy-amount">+0.10</strong> Э / <span id="auto-interval">1.0 с</span></span>
-                        <span class="automation-time">вы получаете <strong id="auto-time-amount" class="time-amount">+0.01</strong> времени / 1.0 с</span>
+                        <span id="auto-text">Вы получаете <strong id="auto-energy-amount" class="auto-energy-value">+0.10</strong> Энергия / <span id="auto-interval">1.0 с</span></span>
+                        <span class="automation-time">Вы получаете <strong id="auto-time-amount" class="time-amount">+0.01</strong> Времени / 1.0 с</span>
                     </p>
                     <p id="automation-passive" style="display: none;">
                         <span class="red-accent">[А2]</span> 
-                        <span id="auto-passive-text">вы пассивно получаете +0% к вашему росту</span>
+                        <span id="auto-passive-text">Вы пассивно получаете +0% к вашему росту</span>
                     </p>
                 </div>
 
@@ -143,6 +167,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=26"></script>
+    <script src="script.js?v=27"></script>
 </body>
 </html>

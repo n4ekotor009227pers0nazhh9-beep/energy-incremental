@@ -12,6 +12,7 @@ const game = {
 // === DOM ===
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
+const timeRates = document.querySelectorAll('.time-rate');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
 const autoEnergyAmount = document.getElementById('auto-energy-amount');
 const autoInterval = document.getElementById('auto-interval');
@@ -90,13 +91,16 @@ function updateUI() {
     // === ОБНОВЛЯЕМ ЭНЕРГИЮ ВО ВСЕХ МЕСТАХ ===
     const rate = getProductionPerTick() * 1000 / game.interval;
     energyRates.forEach(el => {
-        el.textContent = '+' + formatNumber(rate) + ' Э/с';
+        el.textContent = '+' + formatNumber(rate) + ' Э/сек';
     });
     energyAmounts.forEach(el => {
         el.textContent = formatNumber(game.energy);
     });
 
 
+    timeRates.forEach(el => {
+        el.textContent = '+' + formatNumber(TIME_PER_SECOND) + ' времени/сек';
+    });
     timeAmounts.forEach(el => {
         el.textContent = formatNumber(game.time);
     });
@@ -164,7 +168,7 @@ function updateUI() {
         autoTimeAmount.textContent = '+' + formatNumber(TIME_PER_SECOND);
 
         autoPassiveContainer.style.display = 'block';
-        autoPassiveTextSpan.textContent = 'вы пассивно получаете +0% к вашему росту';
+        autoPassiveTextSpan.textContent = 'Вы пассивно получаете +0% к вашему росту';
     }
 }
 

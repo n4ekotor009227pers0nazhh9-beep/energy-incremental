@@ -59,6 +59,7 @@
             overflow-wrap: anywhere;
         }
         .button-content > span { display: block; width: 100%; text-align: center; text-wrap: wrap; }
+        .long-description .button-content > span:first-child { text-align: justify; text-align-last: center; }
         .automation-time { display: block; margin-top: 8px; }
         @media (max-width: 700px) {
             .resource-stats { gap: 16px; flex-wrap: wrap; }
@@ -114,8 +115,8 @@
                                 <p class="upgrade-title">Колонки улучшений Энергии</p>
 
                                 <div class="upgrades-grid">
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="1" type="button" disabled><span class="button-content"><span><span class="button-energy">*10</span> Энергии</span><span>Цена: <span class="button-energy">1</span> Энергии</span><span>Наценка: *<span class="button-energy">15</span></span></span></button></div>
-                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="10" type="button" disabled><span class="button-content"><span>+5% пассивного роста</span><span>Цена: <span class="button-energy">10</span> Энергии</span><span>Наценка: ^<span class="button-energy">1.05</span></span></span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="1" data-upgrade="production" type="button" disabled><span class="button-content"><span><span class="button-energy">*10</span> Энергии</span><span>Цена: <span class="button-energy" id="production-price">1</span> Энергии</span><span>Наценка: *<span class="button-energy">15</span></span></span></button></div>
+                                    <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" data-energy-cost="10" data-upgrade="passive" type="button" disabled><span class="button-content"><span>+5% пассивного роста</span><span>Цена: <span class="button-energy" id="passive-price">10</span> Энергии</span><span>Наценка: ^<span class="button-energy">1.05</span></span></span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar long-description" data-energy-cost="100" data-time-required="1" type="button" disabled><span class="button-content"><span>Время даёт бонус <span class="button-time">*<span id="time-bonus-preview">0.00</span></span> к скорости роста Энергии (следующий бонус в 10 раз меньше и не будет уменьшаться)</span><span>Требование: время &gt;= 1</span><span>Цена: <span class="button-energy">100</span> Энергии</span><span>Наценка: ^<span class="button-energy">2</span></span></span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 4</span></button></div>
                                     <div class="upgrade-item"><button class="buy-button placeholder-button empty-bar" type="button" disabled><span class="button-content">Кнопка 5</span></button></div>
@@ -190,6 +191,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=30"></script>
+    <script src="script.js?v=31"></script>
 </body>
 </html>

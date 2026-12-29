@@ -6,6 +6,9 @@ const game = {
     time: 0.0,
     baseProduction: 0.1,
     productionMultiplier: 1,
+    productionPrice: 1,
+    passivePrice: 10,
+    passiveCount: 0,
     interval: BASE_INTERVAL,
 };
 
@@ -13,6 +16,10 @@ const game = {
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
 const progressButtons = document.querySelectorAll('.placeholder-button[data-energy-cost]');
+const productionButton = document.querySelector('[data-upgrade="production"]');
+const passiveButton = document.querySelector('[data-upgrade="passive"]');
+const productionPriceText = document.getElementById('production-price');
+const passivePriceText = document.getElementById('passive-price');
 const timeRates = document.querySelectorAll('.time-rate');
 const timeBonusPreview = document.getElementById('time-bonus-preview');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
@@ -70,7 +77,7 @@ function formatNumber(value) {
 }
 
 function getProductionPerTick() {
-    return game.baseProduction * game.productionMultiplier;
+    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05);
 }
 
 function switchTab(tabId) {
@@ -115,7 +122,9 @@ function updateUpgradeProgress() {
             (!requiredTime || game.time + requiredTime * 1e-12 >= requiredTime);
         const empty = button.clientWidth ? button.clientWidth * progress < 1 : progress === 0;
         button.classList.toggle('empty-bar', empty);
-        button.classList.toggle('ready', ready);
+        const implemented = Boolean(button.dataset.upgrade);
+        button.classList.toggle('ready', ready && implemented);
+        button.disabled = !ready || !implemented;
         button.style.setProperty('--progress', (ready ? 100 : progress * 100) + '%');
     });
 }
@@ -146,6 +155,10 @@ function updateUI() {
         if (getActiveTab() === 'energy' && selectedSubtab === 'columns') fitButtonText();
     }
 
+    productionButton.dataset.energyCost = game.productionPrice;
+    passiveButton.dataset.energyCost = game.passivePrice;
+    productionPriceText.textContent = formatNumber(game.productionPrice);
+    passivePriceText.textContent = formatNumber(game.passivePrice);
     updateUpgradeProgress();
 
     const showDropdown = true;
@@ -211,8 +224,22 @@ function updateUI() {
         autoTimeAmount.textContent = '+' + formatNumber(TIME_PER_SECOND);
 
         autoPassiveContainer.style.display = 'block';
-        autoPassiveTextSpan.textContent = 'Вы пассивно получаете +0% к вашему росту';
+        autoPassiveTextSpan.textContent = 'Вы пассивно получаете +' + (game.passiveCount * 5) + '% к вашему росту';
     }
+}
+
+function buyUpgrade(type) {
+    const price = type === 'production' ? game.productionPrice : game.passivePrice;
+    if (game.energy + price * 1e-12 < price) return;
+    game.energy = Math.max(0, game.energy - price);
+    if (type === 'production') {
+        game.productionMultiplier *= 10;
+        game.productionPrice *= 15;
+    } else {
+        game.passiveCount++;
+        game.passivePrice = Math.pow(game.passivePrice, 1.05);
+    }
+    updateUI();
 }
 
 // === DEBUG ===
@@ -268,6 +295,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    productionButton.addEventListener('click', () => buyUpgrade('production'));
+    passiveButton.addEventListener('click', () => buyUpgrade('passive'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

@@ -9,6 +9,8 @@ const game = {
     productionPrice: 1,
     passivePrice: 10,
     passiveCount: 0,
+    timeUpgradePrice: 100,
+    timeUpgradeCount: 0,
     interval: BASE_INTERVAL,
 };
 
@@ -20,6 +22,8 @@ const productionButton = document.querySelector('[data-upgrade="production"]');
 const passiveButton = document.querySelector('[data-upgrade="passive"]');
 const productionPriceText = document.getElementById('production-price');
 const passivePriceText = document.getElementById('passive-price');
+const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
+const timeUpgradePriceText = document.getElementById('time-upgrade-price');
 const timeRates = document.querySelectorAll('.time-rate');
 const timeBonusPreview = document.getElementById('time-bonus-preview');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
@@ -77,7 +81,8 @@ function formatNumber(value) {
 }
 
 function getProductionPerTick() {
-    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05);
+    const timeBonus = game.timeUpgradeCount ? game.time * (1 + (game.timeUpgradeCount - 1) * 0.1) : 1;
+    return game.baseProduction * game.productionMultiplier * (1 + game.passiveCount * 0.05) * timeBonus;
 }
 
 function switchTab(tabId) {
@@ -149,7 +154,7 @@ function updateUI() {
         el.textContent = formatNumber(game.time);
     });
 
-    const preview = formatNumber(game.time);
+    const preview = formatNumber(game.time * (1 + Math.max(0, game.timeUpgradeCount - 1) * 0.1));
     if (timeBonusPreview.textContent !== preview) {
         timeBonusPreview.textContent = preview;
         if (getActiveTab() === 'energy' && selectedSubtab === 'columns') fitButtonText();
@@ -157,8 +162,10 @@ function updateUI() {
 
     productionButton.dataset.energyCost = game.productionPrice;
     passiveButton.dataset.energyCost = game.passivePrice;
+    timeUpgradeButton.dataset.energyCost = game.timeUpgradePrice;
     productionPriceText.textContent = formatNumber(game.productionPrice);
     passivePriceText.textContent = formatNumber(game.passivePrice);
+    timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     updateUpgradeProgress();
 
     const showDropdown = true;
@@ -229,15 +236,19 @@ function updateUI() {
 }
 
 function buyUpgrade(type) {
-    const price = type === 'production' ? game.productionPrice : game.passivePrice;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : game.timeUpgradePrice;
+    if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;
     game.energy = Math.max(0, game.energy - price);
     if (type === 'production') {
         game.productionMultiplier *= 10;
         game.productionPrice *= 15;
-    } else {
+    } else if (type === 'passive') {
         game.passiveCount++;
         game.passivePrice = Math.pow(game.passivePrice, 1.05);
+    } else {
+        game.timeUpgradeCount++;
+        game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
     }
     updateUI();
 }
@@ -297,6 +308,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     productionButton.addEventListener('click', () => buyUpgrade('production'));
     passiveButton.addEventListener('click', () => buyUpgrade('passive'));
+    timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

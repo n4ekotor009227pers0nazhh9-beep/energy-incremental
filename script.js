@@ -1,7 +1,9 @@
 // === ИГРОВЫЕ ДАННЫЕ ===
 const BASE_INTERVAL = 1000;
+const TIME_PER_SECOND = 0.01;
 const game = {
     energy: 0.0,
+    time: 0.0,
     baseProduction: 0.1,
     productionMultiplier: 1,
     interval: BASE_INTERVAL,
@@ -10,7 +12,10 @@ const game = {
 // === DOM ===
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
-const autoTextSpan = document.getElementById('auto-text');
+const timeAmounts = document.querySelectorAll('.time-display .time-amount');
+const autoEnergyAmount = document.getElementById('auto-energy-amount');
+const autoInterval = document.getElementById('auto-interval');
+const autoTimeAmount = document.getElementById('auto-time-amount');
 const autoPassiveTextSpan = document.getElementById('auto-passive-text');
 const autoPassiveContainer = document.getElementById('automation-passive');
 const debugBoostBtn = document.getElementById('debug-boost-btn');
@@ -92,6 +97,10 @@ function updateUI() {
     });
 
 
+    timeAmounts.forEach(el => {
+        el.textContent = formatNumber(game.time);
+    });
+
     const showDropdown = true;
     if (showDropdown) {
         energyTabButton.style.display = 'none';
@@ -150,7 +159,9 @@ function updateUI() {
         } else {
             intervalDisplay = Math.round(game.interval) + ' мс';
         }
-        autoTextSpan.textContent = `вы получаете +${formatNumber(productionPerTick)} Э / ${intervalDisplay}`;
+        autoEnergyAmount.textContent = '+' + formatNumber(productionPerTick);
+        autoInterval.textContent = intervalDisplay;
+        autoTimeAmount.textContent = '+' + formatNumber(TIME_PER_SECOND);
 
         autoPassiveContainer.style.display = 'block';
         autoPassiveTextSpan.textContent = 'вы пассивно получаете +0% к вашему росту';
@@ -170,6 +181,7 @@ function startGameLoop() {
     timer = setInterval(() => {
         const production = getProductionPerTick();
         game.energy += production;
+        game.time += TIME_PER_SECOND * game.interval / 1000;
         updateUI();
     }, game.interval);
 }

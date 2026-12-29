@@ -11,6 +11,7 @@ const game = {
     passiveCount: 0,
     timeUpgradePrice: 2000,
     timeUpgradeCount: 0,
+    timeBonusMultiplier: 1,
     timeRateCount: 0,
     timeRateEnergyPrice: 1e9,
     timeRateTimePrice: 5,
@@ -91,7 +92,7 @@ function formatNumber(value) {
 }
 
 function getTimeBonus() {
-    return game.timeUpgradeCount ? game.time * (1 + (game.timeUpgradeCount - 1) * 0.1) : 1;
+    return game.timeBonusMultiplier;
 }
 
 function getTimeRate() {
@@ -282,6 +283,11 @@ function buyUpgrade(type) {
         game.passiveCount++;
         game.passivePrice = Math.pow(game.passivePrice, 3.5);
     } else if (type === 'time') {
+        if (game.timeUpgradeCount === 0) {
+            game.timeBonusMultiplier = game.time;
+        } else {
+            game.timeBonusMultiplier += game.time * 0.1;
+        }
         game.timeUpgradeCount++;
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
     } else {

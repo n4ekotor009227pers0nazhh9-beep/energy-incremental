@@ -7,6 +7,10 @@ const game = {
     baseProduction: 0.1,
     productionMultiplier: 1,
     productionPrice: 1,
+    productionMarkup: 25,
+    markupReductionPrice: 1e11,
+    exponentReductionCount: 0,
+    nextExponentClickAt: 0,
     passivePrice: 10,
     passiveCount: 0,
     passiveGrowthCount: 0,
@@ -31,6 +35,15 @@ const productionPriceText = document.getElementById('production-price');
 const passivePriceText = document.getElementById('passive-price');
 const passiveGrowthButton = document.querySelector('[data-upgrade="passive-growth"]');
 const passiveGrowthPriceText = document.getElementById('passive-growth-price');
+const productionMarkupText = document.getElementById('production-markup');
+const passiveExponentText = document.getElementById('passive-exponent');
+const timeExponentText = document.getElementById('time-exponent');
+const markupReductionButton = document.querySelector('[data-upgrade="markup-reduction"]');
+const markupReductionPriceText = document.getElementById('markup-reduction-price');
+const markupReductionDescription = document.getElementById('markup-reduction-description');
+const markupReductionAmount = document.getElementById('markup-reduction-amount');
+const exponentReductionButton = document.querySelector('[data-upgrade="exponent-reduction"]');
+const exponentCooldownText = document.getElementById('exponent-cooldown');
 const autoPassiveGrowth = document.getElementById('auto-passive-growth');
 const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
 const timeUpgradePriceText = document.getElementById('time-upgrade-price');
@@ -108,6 +121,18 @@ function getPassivePercent() {
     return game.passiveCount * 5 + game.passiveEarnedPercent;
 }
 
+function getPassiveExponent() {
+    return 3.5 - game.exponentReductionCount * 0.01;
+}
+
+function getTimeExponent() {
+    return 2 - game.exponentReductionCount * 0.01;
+}
+
+function formatExponent(value) {
+    return Number(value.toFixed(2)).toString();
+}
+
 function getTimeBonus() {
     return game.timeBonusMultiplier;
 }
@@ -172,8 +197,10 @@ function updateUpgradeProgress() {
         const empty = button.clientWidth ? button.clientWidth * progress < 1 : progress === 0;
         button.classList.toggle('empty-bar', empty);
         const implemented = Boolean(button.dataset.upgrade);
-        button.classList.toggle('ready', ready && implemented);
-        button.disabled = !ready || !implemented;
+        const capped = button.dataset.upgrade === 'markup-reduction' && game.productionMarkup <= 1.5;
+        const cooling = button.dataset.upgrade === 'exponent-reduction' && Date.now() < game.nextExponentClickAt;
+        button.classList.toggle('ready', ready && implemented && !capped && !cooling);
+        button.disabled = !ready || !implemented || capped || cooling;
         button.style.setProperty('--progress', (ready ? 100 : progress * 100) + '%');
     });
 }
@@ -207,12 +234,23 @@ function updateUI() {
     productionButton.dataset.energyCost = game.productionPrice;
     passiveButton.dataset.energyCost = game.passivePrice;
     passiveGrowthButton.dataset.energyCost = game.passiveGrowthPrice;
+    markupReductionButton.dataset.energyCost = game.markupReductionPrice;
     timeUpgradeButton.dataset.energyCost = game.timeUpgradePrice;
     timeRateButton.dataset.energyCost = game.timeRateEnergyPrice;
     timeRateButton.dataset.timeCost = game.timeRateTimePrice;
     productionPriceText.textContent = formatNumber(game.productionPrice);
     passivePriceText.textContent = formatNumber(game.passivePrice);
     passiveGrowthPriceText.textContent = formatNumber(game.passiveGrowthPrice);
+    markupReductionPriceText.textContent = formatNumber(game.markupReductionPrice);
+    productionMarkupText.textContent = formatExponent(game.productionMarkup);
+    passiveExponentText.textContent = formatExponent(getPassiveExponent());
+    timeExponentText.textContent = formatExponent(getTimeExponent());
+    const capped = game.productionMarkup <= 1.5;
+    markupReductionDescription.firstChild.textContent = capped ? 'Достигнут предел наценки ×1.5 ' : 'Уменьшить множитель наценки на 1 кнопку на ';
+    markupReductionAmount.textContent = capped ? '' : '-' + formatExponent(Math.min(1, game.productionMarkup - 1.5));
+    const remaining = Math.max(0, Math.ceil((game.nextExponentClickAt - Date.now()) / 1000));
+    exponentCooldownText.style.display = remaining ? 'block' : 'none';
+    exponentCooldownText.textContent = remaining ? 'Повтор через ' + remaining + ' сек' : '';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
     timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
@@ -295,17 +333,19 @@ function updateUI() {
 }
 
 function buyUpgrade(type) {
-    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : game.passiveGrowthPrice;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : 1e13;
+    if (type === 'markup-reduction' && game.productionMarkup <= 1.5) return;
+    if (type === 'exponent-reduction' && (Date.now() < game.nextExponentClickAt || game.time + 30e-12 < 30)) return;
     if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;
     game.energy = Math.max(0, game.energy - price);
     if (type === 'production') {
         game.productionMultiplier *= 10;
-        game.productionPrice *= 25;
+        game.productionPrice *= game.productionMarkup;
     } else if (type === 'passive') {
         game.passiveCount++;
-        game.passivePrice = Math.pow(game.passivePrice, 3.5);
+        game.passivePrice = Math.pow(game.passivePrice, getPassiveExponent());
     } else if (type === 'time') {
         if (game.timeUpgradeCount === 0) {
             game.timeBonusMultiplier = game.time;
@@ -313,7 +353,7 @@ function buyUpgrade(type) {
             game.timeBonusMultiplier += game.time * 0.1;
         }
         game.timeUpgradeCount++;
-        game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
+        game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, getTimeExponent());
     } else if (type === 'time-rate') {
         game.time = Math.max(0, game.time - game.timeRateTimePrice);
         game.timeRateCount++;
@@ -322,6 +362,13 @@ function buyUpgrade(type) {
     } else if (type === 'passive-growth') {
         game.passiveGrowthCount++;
         game.passiveGrowthPrice *= 2;
+    } else if (type === 'markup-reduction') {
+        game.productionMarkup = Math.max(1.5, game.productionMarkup - 1);
+        game.markupReductionPrice *= 2.5;
+    } else if (type === 'exponent-reduction') {
+        game.time = Math.max(0, game.time - 30);
+        game.exponentReductionCount++;
+        game.nextExponentClickAt = Date.now() + 60000;
     }
     updateUI();
     fitButtonText();
@@ -386,6 +433,8 @@ document.addEventListener('DOMContentLoaded', function() {
     timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));
     timeRateButton.addEventListener('click', () => buyUpgrade('time-rate'));
     passiveGrowthButton.addEventListener('click', () => buyUpgrade('passive-growth'));
+    markupReductionButton.addEventListener('click', () => buyUpgrade('markup-reduction'));
+    exponentReductionButton.addEventListener('click', () => buyUpgrade('exponent-reduction'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

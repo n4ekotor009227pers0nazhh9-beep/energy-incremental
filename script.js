@@ -277,10 +277,10 @@ function buyUpgrade(type) {
     game.energy = Math.max(0, game.energy - price);
     if (type === 'production') {
         game.productionMultiplier *= 10;
-        game.productionPrice *= 15;
+        game.productionPrice *= 25;
     } else if (type === 'passive') {
         game.passiveCount++;
-        game.passivePrice = Math.pow(game.passivePrice, 3);
+        game.passivePrice = Math.pow(game.passivePrice, 3.5);
     } else if (type === 'time') {
         game.timeUpgradeCount++;
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);

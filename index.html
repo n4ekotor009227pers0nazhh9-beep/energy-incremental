@@ -59,6 +59,10 @@
                 linear-gradient(to right, #66300c, #10254a) padding-box,
                 linear-gradient(to right, #9b410d, #284b91) border-box;
         }
+        .upgrades-grid .buy-button[data-upgrade="time-rate"].empty-bar:not(.maxed)::after {
+            background: var(--game-bg);
+            border-color: #282830;
+        }
         .button-content {
             display: flex;
             flex-direction: column;

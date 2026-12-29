@@ -525,6 +525,10 @@ function buyUpgrade(type) {
 }
 
 function resetGame() {
+    const confirmation = document.getElementById('reset-confirm');
+    if (!confirmation.checked) return;
+    confirmation.checked = false;
+    document.getElementById('reset-save-btn').disabled = true;
     Object.assign(game, initialGame);
     lastTickAt = Date.now();
     selectedSubtab = 'columns';
@@ -591,7 +595,14 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    document.getElementById('reset-save-btn').addEventListener('click', resetGame);
+    const resetConfirmation = document.getElementById('reset-confirm');
+    const resetButton = document.getElementById('reset-save-btn');
+    resetConfirmation.checked = false;
+    resetButton.disabled = true;
+    resetConfirmation.addEventListener('change', () => {
+        resetButton.disabled = !resetConfirmation.checked;
+    });
+    resetButton.addEventListener('click', resetGame);
     productionButton.addEventListener('click', () => buyUpgrade('production'));
     passiveButton.addEventListener('click', () => buyUpgrade('passive'));
     timeUpgradeButton.addEventListener('click', () => buyUpgrade('time'));

@@ -35,6 +35,19 @@
             width: 100%;
         }
         .settings-reset p { color: #fff; margin: 0; text-align: center; }
+        .settings-reset-text { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .settings-confirmation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        .settings-confirmation input { margin: 0; flex-shrink: 0; accent-color: var(--energy); }
+        .settings-confirmation input:focus-visible { outline: 2px dashed #ffbf78; outline-offset: 3px; }
         .settings-reset button {
             box-sizing: border-box;
             width: auto;
@@ -48,7 +61,12 @@
             font: 500 0.94rem/1.3 'Roboto', 'Segoe UI', sans-serif;
             cursor: pointer;
         }
-        .settings-reset button:hover { background: color-mix(in srgb, var(--energy) 26%, var(--game-bg)); }
+        .settings-reset button:enabled:hover { background: color-mix(in srgb, var(--energy) 26%, var(--game-bg)); }
+        .settings-reset button:disabled {
+            border-color: #3a3a3a;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
         .settings-reset button:focus-visible { outline: 2px dashed #ffbf78; outline-offset: 3px; }
         #energy-display { width: 100%; }
         .resource-stats {
@@ -246,8 +264,14 @@
                     </div>
                     <hr id="separator">
                     <div class="settings-reset">
-                        <p>Сбросить сохранение и начать сначала?</p>
-                        <button id="reset-save-btn" type="button">Да, сбросить</button>
+                        <div class="settings-reset-text">
+                            <p>Сбросить сохранение и начать сначала?</p>
+                            <label class="settings-confirmation">
+                                <input id="reset-confirm" type="checkbox">
+                                <span>Я точно хочу сбросить всё сохранение игры</span>
+                            </label>
+                        </div>
+                        <button id="reset-save-btn" type="button" disabled>Да, сбросить</button>
                     </div>
                 </div>
 
@@ -269,6 +293,6 @@
         </div> <!-- конец #main-content -->
     </div> <!-- конец #main-layout -->
 
-    <script src="script.js?v=52"></script>
+    <script src="script.js?v=53"></script>
 </body>
 </html>

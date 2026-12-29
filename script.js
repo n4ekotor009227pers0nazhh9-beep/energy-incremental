@@ -180,7 +180,7 @@ function updateUI() {
         el.textContent = formatNumber(game.time);
     });
 
-    const preview = formatNumber(game.time * (1 + Math.max(0, game.timeUpgradeCount - 1) * 0.1));
+    const preview = formatNumber(game.time * (game.timeUpgradeCount > 0 ? 0.1 : 1));
     if (timeBonusPreview.textContent !== preview) {
         timeBonusPreview.textContent = preview;
         if (getActiveTab() === 'energy' && selectedSubtab === 'columns') fitButtonText();

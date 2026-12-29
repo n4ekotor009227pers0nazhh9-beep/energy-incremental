@@ -130,6 +130,12 @@ function formatNumber(value) {
     return Math.floor(value).toString();
 }
 
+function formatTimeRate(value) {
+    if (value >= 1e9) return Number(value.toPrecision(10)).toString();
+    const [whole, decimals = ''] = value.toFixed(10).split('.');
+    return whole + '.' + decimals.replace(/0+$/, '').padEnd(2, '0');
+}
+
 function formatPercent(value) {
     return Number(value.toFixed(6)).toString();
 }
@@ -346,7 +352,7 @@ function updateUI() {
 
 
     timeRates.forEach(el => {
-        el.textContent = '+' + formatNumber(getTimeRate()) + ' Времени/сек';
+        el.textContent = '+' + formatTimeRate(getTimeRate()) + ' Времени/сек';
     });
     timeAmounts.forEach(el => {
         el.textContent = formatNumber(game.time);
@@ -457,7 +463,7 @@ function updateUI() {
         }
         autoEnergyAmount.textContent = '+' + formatNumber(productionPerTick);
         autoInterval.textContent = intervalDisplay;
-        autoTimeAmount.textContent = '+' + formatNumber(getTimeRate());
+        autoTimeAmount.textContent = '+' + formatTimeRate(getTimeRate());
         autoTimeSpeed.style.display = game.timeSpeedClicks ? 'block' : 'none';
         autoTimeSpeedAmount.textContent = '+' + formatPercent(game.timeSpeedClicks * 0.001) + '%';
         automationBonus.style.display = game.timeUpgradeCount ? 'block' : 'none';

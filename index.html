@@ -6,6 +6,20 @@
     <title>Энергетический Инкрементал</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=38">
+    <style>
+        #tabs-sidebar .dropdown-item::before { content: none; }
+        #tabs-sidebar .subtab-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            transform: translateY(-50%);
+        }
+        @media (max-width: 520px) {
+            #tabs-sidebar .subtab-icon { left: 8px; }
+        }
+    </style>
 </head>
 <body>
 
@@ -20,8 +34,8 @@
                     <span id="dropdown-arrow" aria-hidden="true">▾</span> Энергия
                 </button>
                 <div class="dropdown-list" id="dropdown-list-sidebar">
-                    <button class="dropdown-item active" data-subtab="columns">Колонки Энергии</button>
-                    <button class="dropdown-item" data-subtab="dimensions">Измерения Энергии</button>
+                    <button class="dropdown-item active" data-subtab="columns"><svg class="subtab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="#fff" stroke="#000" stroke-width="1.25" stroke-linejoin="round"><rect x="1" y="7" width="4" height="7" rx=".5"/><rect x="6" y="3" width="4" height="11" rx=".5"/><rect x="11" y="5" width="4" height="9" rx=".5"/></g></svg>Колонки Энергии</button>
+                    <button class="dropdown-item" data-subtab="dimensions"><svg class="subtab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1 14.5 4.5v7L8 15 1.5 11.5v-7Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.8 4.6 8 8l6.2-3.4M8 8v6.5" fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/></svg>Измерения Энергии</button>
                 </div>
             </div>
 
@@ -72,52 +86,7 @@
                                     <div class="energy-rate"></div>
                                 </div>
                                 <hr id="separator">
-                                <div style="width: 100%;">
-                                    <p style="color: #e0e8f0; text-align: center; padding: 10px 0; font-size: 1rem;">
-                                        Измерения Энергии <b class="development-label" data-label="[В РАЗРАБОТКЕ]">[В РАЗРАБОТКЕ]</b>
-                                    </p>
-                                    <div id="dimensions-list">
-                                        <div class="dimension-item" data-id="1">
-                                            <span style="color: #e0e8f0;">Измерение 1</span>
-                                            <span style="color: #f0a040;" class="dim-count">0</span>
-                                            <div class="dim-buttons">
-                                                <button class="buy-button dim-btn-plus">+1</button>
-                                                <button class="buy-button dim-btn-max">Макс.</button>
-                                            </div>
-                                        </div>
-                                        <div class="dimension-item" data-id="2">
-                                            <span style="color: #e0e8f0;">Измерение 2</span>
-                                            <span style="color: #f0a040;" class="dim-count">0</span>
-                                            <div class="dim-buttons">
-                                                <button class="buy-button dim-btn-plus">+1</button>
-                                                <button class="buy-button dim-btn-max">Макс.</button>
-                                            </div>
-                                        </div>
-                                        <div class="dimension-item" data-id="3">
-                                            <span style="color: #e0e8f0;">Измерение 3</span>
-                                            <span style="color: #f0a040;" class="dim-count">0</span>
-                                            <div class="dim-buttons">
-                                                <button class="buy-button dim-btn-plus">+1</button>
-                                                <button class="buy-button dim-btn-max">Макс.</button>
-                                            </div>
-                                        </div>
-                                        <div class="dimension-item" style="opacity: 0.4; pointer-events: none;">
-                                            <span style="color: #e0e8f0;">Измерение 4 (заблокировано)</span>
-                                        </div>
-                                        <div class="dimension-item" style="opacity: 0.4; pointer-events: none;">
-                                            <span style="color: #e0e8f0;">Измерение 5 (заблокировано)</span>
-                                        </div>
-                                        <div class="dimension-item" style="opacity: 0.4; pointer-events: none;">
-                                            <span style="color: #e0e8f0;">Измерение 6 (заблокировано)</span>
-                                        </div>
-                                        <div class="dimension-item" style="opacity: 0.4; pointer-events: none;">
-                                            <span style="color: #e0e8f0;">Измерение 7 (заблокировано)</span>
-                                        </div>
-                                        <div class="dimension-item" style="opacity: 0.4; pointer-events: none;">
-                                            <span style="color: #e0e8f0;">Измерение 8 (заблокировано)</span>
-                                        </div>
-                                    </div>
-                                </div>
+
                             </div>
                         </div>
                     </div>

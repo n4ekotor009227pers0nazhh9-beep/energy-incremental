@@ -11,6 +11,8 @@ const game = {
     markupReductionPrice: 1e11,
     exponentReductionCount: 0,
     nextExponentClickAt: 0,
+    timeSpeedClicks: 0,
+    nextTimeSpeedClickAt: 0,
     passivePrice: 10,
     passiveCount: 0,
     passiveGrowthCount: 0,
@@ -49,6 +51,11 @@ const markupReductionAmount = document.getElementById('markup-reduction-amount')
 const exponentReductionButton = document.querySelector('[data-upgrade="exponent-reduction"]');
 const exponentCooldownText = document.getElementById('exponent-cooldown');
 const exponentPriceText = document.getElementById('exponent-price');
+const timeSpeedButton = document.querySelector('[data-upgrade="time-speed"]');
+const timeSpeedPriceText = document.getElementById('time-speed-price');
+const timeSpeedCooldownText = document.getElementById('time-speed-cooldown');
+const autoTimeSpeed = document.getElementById('auto-time-speed');
+const autoTimeSpeedAmount = document.getElementById('auto-time-speed-amount');
 const autoPassiveGrowth = document.getElementById('auto-passive-growth');
 const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
 const timeUpgradePriceText = document.getElementById('time-upgrade-price');
@@ -143,7 +150,7 @@ function getTimeBonus() {
 }
 
 function getTimeRate() {
-    return TIME_PER_SECOND * (1 + game.timeRateCount);
+    return TIME_PER_SECOND * (1 + game.timeRateCount) * (1 + game.timeSpeedClicks * 0.00001);
 }
 
 function getProductionPerTick() {
@@ -202,6 +209,11 @@ function loadGame() {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return;
         const save = JSON.parse(raw);
+        // Старые сохранения не содержали улучшения скорости Времени.
+        if (save && save.version === 1 && save.game && typeof save.game === 'object') {
+            if (!Object.prototype.hasOwnProperty.call(save.game, 'timeSpeedClicks')) save.game.timeSpeedClicks = 0;
+            if (!Object.prototype.hasOwnProperty.call(save.game, 'nextTimeSpeedClickAt')) save.game.nextTimeSpeedClickAt = 0;
+        }
         if (!save || save.version !== 1 || !save.game ||
             !Number.isFinite(save.lastTickAt) || save.lastTickAt < 0 ||
             !Number.isFinite(save.savedAt) || save.savedAt < 0 ||
@@ -213,7 +225,7 @@ function loadGame() {
                 'timeUpgradePrice', 'timeRateEnergyPrice', 'timeRateTimePrice']
                 .some(key => save.game[key] <= 0) ||
             ['passiveCount', 'passiveGrowthCount', 'timeUpgradeCount', 'timeRateCount',
-                'exponentReductionCount'].some(key => !Number.isSafeInteger(save.game[key]))) {
+                'exponentReductionCount', 'timeSpeedClicks'].some(key => !Number.isSafeInteger(save.game[key]))) {
             throw new Error('invalid save');
         }
         Object.keys(game).forEach(key => { game[key] = save.game[key]; });
@@ -270,22 +282,30 @@ function fitButtonText() {
     });
 }
 
-function getExponentWindow() {
-    if (game.exponentReductionCount === 0) return { open: true, remaining: 0 };
-    const elapsed = Math.max(0, Date.now() - (game.nextExponentClickAt - 60000));
+function getClickWindow(count, nextClickAt) {
+    if (count === 0) return { open: true, remaining: 0 };
+    const elapsed = Math.max(0, Date.now() - (nextClickAt - 60000));
     const cycle = Math.max(1, Math.ceil((elapsed - 30000) / 60000));
     const start = cycle * 60000 - 30000;
     const end = cycle * 60000 + 30000;
     return {
         open: elapsed >= start && elapsed <= end,
-        remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0,
-        closesIn: Math.max(0, Math.ceil((end - elapsed) / 1000))
+        remaining: elapsed < start ? Math.ceil((start - elapsed) / 1000) : 0
     };
+}
+
+function getExponentWindow() {
+    return getClickWindow(game.exponentReductionCount, game.nextExponentClickAt);
+}
+
+function getTimeSpeedWindow() {
+    return getClickWindow(game.timeSpeedClicks, game.nextTimeSpeedClickAt);
 }
 
 function updateUpgradeProgress() {
     progressButtons.forEach(button => {
-        const unlockedFree = button.dataset.upgrade === 'exponent-reduction' && game.exponentReductionCount > 0;
+        const unlockedFree = (button.dataset.upgrade === 'exponent-reduction' && game.exponentReductionCount > 0) ||
+            (button.dataset.upgrade === 'time-speed' && game.timeSpeedClicks > 0);
         const price = Number(button.dataset.energyCost);
         const requiredTime = Math.max(Number(button.dataset.timeRequired || 0), Number(button.dataset.timeCost || 0));
         const energyProgress = Math.min(1, game.energy / price);
@@ -297,7 +317,8 @@ function updateUpgradeProgress() {
         button.classList.toggle('empty-bar', empty);
         const implemented = Boolean(button.dataset.upgrade);
         const capped = button.dataset.upgrade === 'markup-reduction' && game.productionMarkup <= 1.5;
-        const cooling = button.dataset.upgrade === 'exponent-reduction' && !getExponentWindow().open;
+        const cooling = (button.dataset.upgrade === 'exponent-reduction' && !getExponentWindow().open) ||
+            (button.dataset.upgrade === 'time-speed' && !getTimeSpeedWindow().open);
         button.classList.toggle('ready', ready && implemented && !capped && !cooling);
         button.disabled = !ready || !implemented || capped || cooling;
         button.style.setProperty('--progress', (ready ? 100 : progress * 100) + '%');
@@ -353,6 +374,12 @@ function updateUI() {
     exponentCooldownText.textContent = windowState.open
         ? 'Можно нажать'
         : 'До окна нажатия: ' + windowState.remaining + ' сек';
+    const speedWindow = getTimeSpeedWindow();
+    if (game.timeSpeedClicks > 0) timeSpeedPriceText.textContent = 'Цена: Бесплатно';
+    timeSpeedCooldownText.style.display = game.timeSpeedClicks ? 'block' : 'none';
+    timeSpeedCooldownText.textContent = speedWindow.open
+        ? 'Можно нажать'
+        : 'До окна нажатия: ' + speedWindow.remaining + ' сек';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
     timeRateEnergyPriceText.textContent = formatNumber(game.timeRateEnergyPrice);
     timeRateTimePriceText.textContent = formatNumber(game.timeRateTimePrice);
@@ -424,6 +451,8 @@ function updateUI() {
         autoEnergyAmount.textContent = '+' + formatNumber(productionPerTick);
         autoInterval.textContent = intervalDisplay;
         autoTimeAmount.textContent = '+' + formatNumber(getTimeRate());
+        autoTimeSpeed.style.display = game.timeSpeedClicks ? 'block' : 'none';
+        autoTimeSpeedAmount.textContent = '+' + formatPercent(game.timeSpeedClicks * 0.001) + '%';
         automationBonus.style.display = game.timeUpgradeCount ? 'block' : 'none';
         autoTimeBonus.textContent = '*' + formatNumber(getTimeBonus());
 
@@ -436,8 +465,9 @@ function updateUI() {
 
 function buyUpgrade(type) {
     advanceGameTo(Date.now());
-    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : game.exponentReductionCount > 0 ? 0 : 1e13;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : type === 'time-speed' ? (game.timeSpeedClicks > 0 ? 0 : 10000) : game.exponentReductionCount > 0 ? 0 : 1e13;
     if (type === 'markup-reduction' && game.productionMarkup <= 1.5) return;
+    if (type === 'time-speed' && !getTimeSpeedWindow().open) return;
     if (type === 'exponent-reduction' && (!getExponentWindow().open || (game.exponentReductionCount === 0 && game.time + 30e-12 < 30))) return;
     if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
@@ -472,6 +502,9 @@ function buyUpgrade(type) {
         if (game.exponentReductionCount === 0) game.time = Math.max(0, game.time - 30);
         game.exponentReductionCount++;
         game.nextExponentClickAt = Date.now() + 60000;
+    } else if (type === 'time-speed') {
+        game.timeSpeedClicks++;
+        game.nextTimeSpeedClickAt = Date.now() + 60000;
     }
     saveGame();
     updateUI();
@@ -538,6 +571,7 @@ document.addEventListener('DOMContentLoaded', function() {
     passiveGrowthButton.addEventListener('click', () => buyUpgrade('passive-growth'));
     markupReductionButton.addEventListener('click', () => buyUpgrade('markup-reduction'));
     exponentReductionButton.addEventListener('click', () => buyUpgrade('exponent-reduction'));
+    timeSpeedButton.addEventListener('click', () => buyUpgrade('time-speed'));
     debugBoostBtn.addEventListener('click', function() { debugBoost(10); });
     debugBoost1000Btn.addEventListener('click', function() { debugBoost(1000); });
     debugBoost1e6Btn.addEventListener('click', function() { debugBoost(1000000); });

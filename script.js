@@ -12,6 +12,7 @@ const game = {
 // === DOM ===
 const energyAmounts = document.querySelectorAll('.energy-amount');
 const energyRates = document.querySelectorAll('.energy-rate');
+const progressButtons = document.querySelectorAll('.placeholder-button[data-energy-cost]');
 const timeRates = document.querySelectorAll('.time-rate');
 const timeBonusPreview = document.getElementById('time-bonus-preview');
 const timeAmounts = document.querySelectorAll('.time-display .time-amount');
@@ -103,6 +104,22 @@ function fitButtonText() {
     });
 }
 
+function updateUpgradeProgress() {
+    progressButtons.forEach(button => {
+        const price = Number(button.dataset.energyCost);
+        const requiredTime = Number(button.dataset.timeRequired || 0);
+        const energyProgress = Math.min(1, game.energy / price);
+        const timeProgress = requiredTime ? Math.min(1, game.time / requiredTime) : 1;
+        const progress = Math.max(0, Math.min(energyProgress, timeProgress));
+        const ready = game.energy + price * 1e-12 >= price &&
+            (!requiredTime || game.time + requiredTime * 1e-12 >= requiredTime);
+        const empty = button.clientWidth ? button.clientWidth * progress < 1 : progress === 0;
+        button.classList.toggle('empty-bar', empty);
+        button.classList.toggle('ready', ready);
+        button.style.setProperty('--progress', (ready ? 100 : progress * 100) + '%');
+    });
+}
+
 function updateUI() {
     const active = getActiveTab();
     
@@ -128,6 +145,8 @@ function updateUI() {
         timeBonusPreview.textContent = preview;
         if (getActiveTab() === 'energy' && selectedSubtab === 'columns') fitButtonText();
     }
+
+    updateUpgradeProgress();
 
     const showDropdown = true;
     if (showDropdown) {

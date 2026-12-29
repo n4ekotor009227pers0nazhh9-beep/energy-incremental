@@ -44,6 +44,7 @@ const markupReductionDescription = document.getElementById('markup-reduction-des
 const markupReductionAmount = document.getElementById('markup-reduction-amount');
 const exponentReductionButton = document.querySelector('[data-upgrade="exponent-reduction"]');
 const exponentCooldownText = document.getElementById('exponent-cooldown');
+const exponentPriceText = document.getElementById('exponent-price');
 const autoPassiveGrowth = document.getElementById('auto-passive-growth');
 const timeUpgradeButton = document.querySelector('[data-upgrade="time"]');
 const timeUpgradePriceText = document.getElementById('time-upgrade-price');
@@ -187,13 +188,14 @@ function fitButtonText() {
 
 function updateUpgradeProgress() {
     progressButtons.forEach(button => {
+        const unlockedFree = button.dataset.upgrade === 'exponent-reduction' && game.exponentReductionCount > 0;
         const price = Number(button.dataset.energyCost);
         const requiredTime = Math.max(Number(button.dataset.timeRequired || 0), Number(button.dataset.timeCost || 0));
         const energyProgress = Math.min(1, game.energy / price);
         const timeProgress = requiredTime ? Math.min(1, game.time / requiredTime) : 1;
-        const progress = Math.max(0, Math.min(energyProgress, timeProgress));
-        const ready = game.energy + price * 1e-12 >= price &&
-            (!requiredTime || game.time + requiredTime * 1e-12 >= requiredTime);
+        const progress = unlockedFree ? 1 : Math.max(0, Math.min(energyProgress, timeProgress));
+        const ready = unlockedFree || (game.energy + price * 1e-12 >= price &&
+            (!requiredTime || game.time + requiredTime * 1e-12 >= requiredTime));
         const empty = button.clientWidth ? button.clientWidth * progress < 1 : progress === 0;
         button.classList.toggle('empty-bar', empty);
         const implemented = Boolean(button.dataset.upgrade);
@@ -249,6 +251,7 @@ function updateUI() {
     markupReductionDescription.firstChild.textContent = capped ? 'Достигнут предел наценки ×1.5 ' : 'Уменьшить множитель наценки на 1 кнопку на ';
     markupReductionAmount.textContent = capped ? '' : '-' + formatExponent(Math.min(1, game.productionMarkup - 1.5));
     const remaining = Math.max(0, Math.ceil((game.nextExponentClickAt - Date.now()) / 1000));
+    if (game.exponentReductionCount > 0) exponentPriceText.textContent = 'Цена: Бесплатно';
     exponentCooldownText.style.display = remaining ? 'block' : 'none';
     exponentCooldownText.textContent = remaining ? 'Повтор через ' + remaining + ' сек' : '';
     timeUpgradePriceText.textContent = formatNumber(game.timeUpgradePrice);
@@ -333,9 +336,9 @@ function updateUI() {
 }
 
 function buyUpgrade(type) {
-    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : 1e13;
+    const price = type === 'production' ? game.productionPrice : type === 'passive' ? game.passivePrice : type === 'time' ? game.timeUpgradePrice : type === 'time-rate' ? game.timeRateEnergyPrice : type === 'passive-growth' ? game.passiveGrowthPrice : type === 'markup-reduction' ? game.markupReductionPrice : game.exponentReductionCount > 0 ? 0 : 1e13;
     if (type === 'markup-reduction' && game.productionMarkup <= 1.5) return;
-    if (type === 'exponent-reduction' && (Date.now() < game.nextExponentClickAt || game.time + 30e-12 < 30)) return;
+    if (type === 'exponent-reduction' && (Date.now() < game.nextExponentClickAt || (game.exponentReductionCount === 0 && game.time + 30e-12 < 30))) return;
     if (type === 'time-rate' && game.time + game.timeRateTimePrice * 1e-12 < game.timeRateTimePrice) return;
     if (type === 'time' && game.time + 1e-12 < 1) return;
     if (game.energy + price * 1e-12 < price) return;
@@ -366,7 +369,7 @@ function buyUpgrade(type) {
         game.productionMarkup = Math.max(1.5, game.productionMarkup - 1);
         game.markupReductionPrice *= 2.5;
     } else if (type === 'exponent-reduction') {
-        game.time = Math.max(0, game.time - 30);
+        if (game.exponentReductionCount === 0) game.time = Math.max(0, game.time - 30);
         game.exponentReductionCount++;
         game.nextExponentClickAt = Date.now() + 60000;
     }

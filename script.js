@@ -107,12 +107,21 @@ function fitButtonText() {
         const content = button.querySelector('.button-content');
         const style = getComputedStyle(button);
         const available = button.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-        let size = 15;
-        content.style.fontSize = size + 'px';
-        while (size > 5 && (content.scrollHeight > available || content.scrollWidth > content.clientWidth)) {
-            size -= 0.25;
-            content.style.fontSize = size + 'px';
+        // Ищем наибольший размер с шагом 0,25 px, при котором текст помещается.
+        let min = 20;
+        let max = 192;
+        let best = min;
+        while (min <= max) {
+            const middle = Math.floor((min + max) / 2);
+            content.style.fontSize = (middle / 4) + 'px';
+            if (content.scrollHeight <= available && content.scrollWidth <= content.clientWidth) {
+                best = middle;
+                min = middle + 1;
+            } else {
+                max = middle - 1;
+            }
         }
+        content.style.fontSize = (best / 4) + 'px';
     });
 }
 
@@ -251,6 +260,7 @@ function buyUpgrade(type) {
         game.timeUpgradePrice = Math.pow(game.timeUpgradePrice, 2);
     }
     updateUI();
+    fitButtonText();
 }
 
 // === DEBUG ===
